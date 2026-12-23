@@ -17,6 +17,7 @@ Structure inside and between fields, shared by the 3D view and every satellite i
 - Sentinel-2 noise follows the mission's specified signal-to-noise ratios, and images are slightly softer (an assumption). They are less grainy.
 - Edges of burned patches are ragged instead of following one-metre cells.
 - Machinery has rounded bodies and dust.
+- Trees and crops appear once their textures have loaded, with a note while loading.
 - Crop stands have taller, shorter and darker patches.
 - Burned-area classifiers retrained, and the variation inside fields assumed by the event inference measured again on the new landscapes.
 
