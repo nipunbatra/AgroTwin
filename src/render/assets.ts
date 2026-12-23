@@ -1,11 +1,13 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { COMMON } from './shaders';
 import { RNG } from '../core/rng';
 import { Worker } from './people';
 /** Procedural assets. Vertex colours carry the paint so that each machine is a single draw call. */
 type G = T.BufferGeometry;
 export function paint(g: G, c: number | string, jitter = 0): G { const n = g.index ? g.toNonIndexed() : g, k = new T.Color(c), a = new Float32Array(n.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) { const j = 1 + (jitter ? (((i * 7919) % 97) / 97 - 0.5) * jitter : 0); a[i] = k.r * j; a[i + 1] = k.g * j; a[i + 2] = k.b * j; } n.setAttribute('color', new T.BufferAttribute(a, 3)); if (n.attributes.uv) n.deleteAttribute('uv'); return n; }
-const box = (w: number, h: number, d: number, x: number, y: number, z: number, c: string, rx = 0, rz = 0): G => { const g = new T.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return paint(g, c); };
+const box = (w: number, h: number, d: number, x: number, y: number, z: number, c: string, rx = 0, rz = 0): G => { const m = Math.min(w, h, d), g = m > 0.055 && w * h * d > 0.004 ? new RoundedBoxGeometry(w, h, d, m > 0.3 ? 3 : 1, Math.min(m * 0.32, 0.11)) : new T.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return paint(g, c); };
 const cyl = (r: number, l: number, x: number, y: number, z: number, c: string, axis: 'x' | 'y' | 'z' = 'y', r2 = r, seg = 18): G => { const g = new T.CylinderGeometry(r2, r, l, seg); if (axis === 'x') g.rotateZ(Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2); g.translate(x, y, z); return paint(g, c); };
 const wheel = (r: number, w: number, x: number, z: number, hub: string): G[] => { const o = [cyl(r, w, x, r, z, '#17171a', 'x', r, 26), cyl(r * 0.56, w * 1.06, x, r, z, hub, 'x', r * 0.56, 16), cyl(r * 0.16, w * 1.2, x, r, z, '#3a3a3a', 'x')]; const n = Math.round(r * 24); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, g = new T.BoxGeometry(w * 1.02, 0.055, r * 0.11); g.rotateX(-a); g.translate(x, r + Math.cos(a) * r * 1.01, z + Math.sin(a) * r * 1.01); o.push(paint(g, '#101012')); } return o; };
 /** Forward is +z. */
@@ -45,7 +47,8 @@ function combineParts(): G[] {
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; o.push(box(4.1, 0.05, 0.05, 0, 1.15 + Math.sin(a) * 0.52, 3.6 + Math.cos(a) * 0.52, '#c22f24')); } for (const x of [-2, 0, 2]) o.push(cyl(0.5, 0.04, x, 1.15, 3.6, '#a33', 'x', 0.5, 6));
   o.push(box(0.34, 0.5, 0.24, 0, 2.35, 1.2, '#cfd8dc'), cyl(0.11, 0.24, 0, 2.72, 1.22, '#6d4a34'), cyl(0.15, 0.16, 0, 2.86, 1.2, '#b3261c')); return o;
 }
-export const paintMat = () => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.12 });
+/** Painted steel with dust that thickens towards the ground and settles on upper faces. */
+export const paintMat = () => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.05 }); m.onBeforeCompile = s => { s.vertexShader = 'varying vec3 vQ; varying vec3 vM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=position; vM=normal;'); s.fragmentShader = 'varying vec3 vQ; varying vec3 vM; float gD;\n' + COMMON + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 a=abs(vM); vec2 h=a.x>a.z?vQ.zy:vQ.xy; if(a.y>.7) h=vQ.xz; float n=fb(h*2.3)*.6+vn(h*9.)*.4; gD=clamp((1.-smoothstep(.2,2.1,vQ.y))*.62+smoothstep(.5,1.,vM.y)*.42,0.,1.)*smoothstep(.18,.75,n+.14); diffuseColor.rgb=mix(diffuseColor.rgb*(.80+.3*n),vec3(.34,.265,.175),gD); diffuseColor.rgb*=mix(.55,1.,smoothstep(.0,.9,vQ.y+.25*max(vM.y,0.))); }').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,1.,gD);'); }; m.customProgramCacheKey = () => 'paint'; return m; };
 export function machine(kind: string): T.Mesh { const g = mergeGeometries(kind === 'combine' ? combineParts() : [...tractorParts(kind.length % 2 ? '#b3261c' : '#1f5fa8'), ...implement(kind)])!; g.computeBoundingSphere(); const m = new T.Mesh(g, paintMat()); m.castShadow = true; m.receiveShadow = true; return m; }
 /** Field workers bent forward, for transplanting and manual harvest. */
 export function crew(n: number, seed: number): T.Group {
@@ -70,11 +73,4 @@ export function crownGeometry(kind: number, variant: number, far: boolean): { cr
   const fork = kind ? 0.30 : 0.9, bend = r.range(-0.06, 0.06); limb([V3(0, 0, 0), V3(bend * 0.5, fork * 0.5, bend), V3(bend, fork, -bend)], kind ? 0.075 : 0.085, kind ? 0.055 : 0.015, far ? 2 : 6);
   if (!far) for (const b of boughs) { const y0 = kind ? fork * r.range(0.82, 1) : Math.max(0.12, b.c.y - 0.13), o = V3(bend * y0 / fork, y0, -bend * y0 / fork); limb([o, V3((o.x + b.c.x) / 2, (o.y + b.c.y) / 2 + (kind ? 0.02 : 0), (o.z + b.c.z) / 2), b.c], kind ? 0.034 : 0.014, 0.008, 5); }
   return { crown, wood: mergeGeometries(wood)! };
-}
-export function wallTexture(kind: 'plaster' | 'brick'): T.CanvasTexture {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!, r = new RNG(kind === 'brick' ? 5 : 9); x.fillStyle = kind === 'brick' ? '#8f5a40' : '#d9cfbb'; x.fillRect(0, 0, 256, 256);
-  if (kind === 'brick') for (let y = 0; y < 256; y += 8) for (let k = -1; k < 17; k++) { const v = r.range(0.75, 1.15); x.fillStyle = `rgb(${(158 * v) | 0},${(92 * v) | 0},${(64 * v) | 0})`; x.fillRect(k * 16 + ((y / 8) % 2) * 8 + 1, y + 1, 14, 6); }
-  for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(60,45,30,${r.next() * 0.06})`; x.fillRect(r.next() * 256, r.next() * 256, r.next() * 30, r.next() * 50); }
-  const win = (a: number, b: number, w: number, h: number, col: string) => { x.fillStyle = '#5b4a3a'; x.fillRect(a - 3, b - 3, w + 6, h + 6); x.fillStyle = col; x.fillRect(a, b, w, h); }; win(34, 86, 44, 62, '#2f3b40'); win(176, 86, 44, 62, '#2f3b40'); win(106, 116, 46, 140, '#33594e');
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }

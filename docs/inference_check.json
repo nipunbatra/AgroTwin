@@ -13,74 +13,74 @@
   {
    "scenario": "all",
    "fields": 60,
-   "correct": 43,
+   "correct": 39,
    "wrong": 2,
-   "notIdentifiable": 15,
-   "brier": 0.076
+   "notIdentifiable": 19,
+   "brier": 0.071
   },
   {
    "scenario": "mixed",
    "fields": 60,
-   "correct": 42,
-   "wrong": 2,
-   "notIdentifiable": 16,
-   "brier": 0.079
+   "correct": 41,
+   "wrong": 1,
+   "notIdentifiable": 18,
+   "brier": 0.076
   },
   {
    "scenario": "fusion",
    "fields": 60,
-   "correct": 29,
-   "wrong": 4,
-   "notIdentifiable": 27,
-   "brier": 0.167
+   "correct": 18,
+   "wrong": 0,
+   "notIdentifiable": 42,
+   "brier": 0.185
   },
   {
    "scenario": "cloudy",
    "fields": 60,
-   "correct": 8,
-   "wrong": 2,
-   "notIdentifiable": 50,
-   "brier": 0.234
+   "correct": 1,
+   "wrong": 1,
+   "notIdentifiable": 58,
+   "brier": 0.26
   },
   {
    "scenario": "sparse",
    "fields": 60,
-   "correct": 5,
+   "correct": 1,
    "wrong": 1,
-   "notIdentifiable": 54,
-   "brier": 0.233
+   "notIdentifiable": 58,
+   "brier": 0.214
   }
  ],
  "reliability": [
   {
    "bin": "0-20%",
-   "n": 100,
+   "n": 95,
    "meanPredicted": 0.06,
-   "observedBurned": 0
+   "observedBurned": 0.01
   },
   {
    "bin": "20-40%",
-   "n": 45,
-   "meanPredicted": 0.29,
-   "observedBurned": 0.02
+   "n": 51,
+   "meanPredicted": 0.31,
+   "observedBurned": 0.04
   },
   {
    "bin": "40-60%",
-   "n": 67,
-   "meanPredicted": 0.52,
-   "observedBurned": 0.16
+   "n": 76,
+   "meanPredicted": 0.5,
+   "observedBurned": 0.22
   },
   {
    "bin": "60-80%",
-   "n": 36,
-   "meanPredicted": 0.67,
-   "observedBurned": 0.31
+   "n": 44,
+   "meanPredicted": 0.7,
+   "observedBurned": 0.32
   },
   {
    "bin": "80-100%",
-   "n": 52,
-   "meanPredicted": 0.93,
-   "observedBurned": 0.71
+   "n": 34,
+   "meanPredicted": 0.91,
+   "observedBurned": 0.76
   }
  ]
 }

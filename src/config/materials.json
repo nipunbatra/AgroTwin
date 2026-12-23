@@ -19,6 +19,8 @@
     "brick":         { "label": "Brick",               "r": [0.080,0.120,0.230,0.260,0.280,0.290,0.300,0.300,0.340,0.320], "sd": 0.15, "ref": [] },
     "treeCanopy":    { "label": "Tree canopy",         "r": [0.022,0.042,0.025,0.080,0.240,0.310,0.340,0.350,0.150,0.070], "sd": 0.15, "ref": [] }
   },
+  "canopyVigour": { "_doc": "Change of ln(canopy reflectance) per unit of cell vigour. Vigorous leaves hold more chlorophyll and are darker in the visible; denser, thicker leaves scatter more near infrared. Signs follow standard leaf optics (jacquemoud2009); sizes are illustrative.", "v": [-0.16,-0.20,-0.30,-0.17,-0.02,0.06,0.09,0.09,-0.08,-0.16] },
+  "cropCanopy": { "_doc": "ln offsets of visible and near-infrared canopy reflectance by crop id, relative to rice. Illustrative.", "vis": [0,0,-0.10,-0.16,0.08,0.10,0.12,0.22,0.16], "nir": [0,0,-0.10,0.08,0.10,-0.04,0.06,0.14,0.04] },
   "extinction_k": { "_doc": "Two-way canopy extinction per unit LAI by band. Larger in the visible (absorption) than NIR (scattering).", "v": [0.95,0.85,0.95,0.75,0.55,0.50,0.50,0.50,0.62,0.78] },
   "soilMoistureCurvature": { "_doc": "R = Rsat + (Rdry - Rsat) exp(-c * s), s = relative saturation; exponential form after Lobell & Asner (2002). SWIR saturates later than VNIR.", "vnir": 4.0, "swir": 2.4 }
 }

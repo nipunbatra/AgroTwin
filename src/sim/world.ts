@@ -59,16 +59,41 @@ export function integrate(evs: Ev[], partial: Ev[], sigs: number[], rainfed: boo
   return { traj, events: [...evs, ...auto].sort((a, b) => a.day - b.day) };
 }
 
+/**
+ * Lasting differences that every image of a farm shows: fields differ in fertility and soil tone, border strips
+ * receive unequal irrigation, headlands are compacted, ends of strips are drier, crops under trees grow poorly,
+ * and levelling leaves pale patches. Adds to vigour and moisture and returns the tone of the bare surface.
+ */
+function fieldStructure(L: Layout, hetV: Float32Array, hetM: Float32Array, hs: number, seed: number): Float32Array {
+  const tone = new Float32Array(N * N), r = new RNG(hash(seed, 606));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, lc = L.lc[i]; tone[i] = 1 + (fbm(x / 70, y / 70, hs + 71, 3) - 0.5) * 0.5 + (fbm(x / 26, y / 26, hs + 73, 3) - 0.5) * (lc === LC.FIELD ? 0.40 : 0.46); }
+  for (const f of L.fields) {
+    const tf = Math.exp(r.normal(0, 0.14)), vf = r.normal(0, 0.62), mf = r.normal(0, 0.4), along = f.rowDir ? f.vcoord : f.ucoord, across = f.rowDir ? f.ucoord : f.vcoord, rev = r.chance(0.5); let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9;
+    for (let i = 0; i < f.cells.length; i++) { a0 = Math.min(a0, along[i]); a1 = Math.max(a1, along[i]); c0 = Math.min(c0, across[i]); c1 = Math.max(c1, across[i]); }
+    const n = Math.max(2, Math.round((c1 - c0) / r.range(11, 17))), wd = (c1 - c0) / n, sv = Array.from({ length: n + 1 }, () => r.normal(0, 0.30)), sm = Array.from({ length: n + 1 }, () => r.normal(0, 0.45)), st = Array.from({ length: n + 1 }, () => 1 + r.normal(0, 0.035));
+    for (let i = 0; i < f.cells.length; i++) {
+      const c = f.cells[i], q = (across[i] - c0) / wd, k = Math.min(n - 1, Math.floor(q)), e = Math.min(q - k, 1 - (q - k)) * wd, t = (along[i] - a0) / (a1 - a0 + 1e-6), far = rev ? 1 - t : t, head = Math.min(along[i] - a0, a1 - along[i]), ridge = e < 0.6 && k > 0 ? 1 : 0;
+      hetV[c] += vf + sv[k] + (fbm(c % N / 24, ((c / N) | 0) / 24, hs + 77, 3) - 0.5) * 3 - 0.55 * Math.max(0, 1 - head / 5) - 0.5 * far * far - 0.8 * ridge - 0.35 * Math.max(0, 1 - f.edge[i] / 2.5); hetM[c] += mf + sm[k] - 0.7 * (far - 0.4) - 0.5 * ridge;
+      tone[c] *= tf * st[k] * (1 + 0.05 * Math.max(0, 1 - head / 5)) * (ridge ? 1.07 : 1);
+    }
+  }
+  for (const t of L.trees) { const R = t.r * 2.2 + 2; for (let y = Math.max(0, (t.y - R) | 0); y < Math.min(N, t.y + R); y++) for (let x = Math.max(0, (t.x - R) | 0); x < Math.min(N, t.x + R); x++) { const d = Math.hypot(x + 0.5 - t.x, y + 0.5 - t.y) / R; if (d < 1) { hetV[y * N + x] -= 0.9 * (1 - d); hetM[y * N + x] -= 0.4 * (1 - d); } } }
+  for (const b of L.buildings) { const v = b.kind === 'stack' ? 1.15 : 0.62 + 0.78 * b.tone, R = Math.hypot(b.w, b.d) / 2 + 1; for (let y = Math.max(0, (b.y - R) | 0); y < Math.min(N, b.y + R); y++) for (let x = Math.max(0, (b.x - R) | 0); x < Math.min(N, b.x + R); x++) { const i = y * N + x, k = L.lc[i]; if (k === LC.ROOF || k === LC.HUT) tone[i] = v * (0.94 + 0.12 * hash01(x, y, hs + 9)); } }
+  for (let i = 0; i < N * N; i++) { hetV[i] = Math.max(-2.6, Math.min(2.2, hetV[i])); hetM[i] = Math.max(-2.2, Math.min(2.2, hetM[i])); }
+  return tone;
+}
+
 export class World {
   layout: Layout; weather: Weather; region: Region; sims: FieldSim[]; soil: string;
   /** Persistent cell-level heterogeneity: vigour, moisture and residue variation. */
-  hetV: Float32Array; hetM: Float32Array; hetF: Float32Array; cellIdx: Int32Array;
+  hetV: Float32Array; hetM: Float32Array; hetF: Float32Array; /** Brightness of the bare surface relative to its class. */ hetS: Float32Array; cellIdx: Int32Array;
   constructor(public cfg: Cfg, layout?: Layout) {
     this.region = REGIONS[cfg.region]; const sc = SCENARIOS[cfg.scenario]; this.soil = cfg.soil ?? this.region.soil;
     this.layout = layout ?? makeLayout(cfg.seed, { fieldScale: cfg.fieldScale });
     this.weather = makeWeather(this.region, cfg.seed, { rainScale: sc.rainScale, onsetShift: sc.monsoon });
     const hs = hash(cfg.seed, 55) & 0xffff; this.hetV = new Float32Array(N * N); this.hetM = new Float32Array(N * N); this.hetF = new Float32Array(N * N); this.cellIdx = new Int32Array(N * N).fill(-1);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; this.hetV[i] = (fbm(x / 34, y / 34, hs, 3) - 0.5) * 2 + (hash01(x, y, hs) - 0.5) * 0.35; this.hetM[i] = (fbm(x / 48, y / 48, hs + 31, 2) - 0.5) * 2; this.hetF[i] = hash01(x, y, hs + 3) * 2 - 1; }
+    this.hetS = fieldStructure(this.layout, this.hetV, this.hetM, hs, cfg.seed);
     const r = new RNG(hash(cfg.seed, 404));
     this.sims = this.layout.fields.map(f => { const sys = r.weighted(this.region.mix); return simulateField(f, planField(cfg.seed, f.id, sys, this.region, sc, this.weather), this.layout, this.weather); });
     this.layout.fields.forEach(f => { for (let i = 0; i < f.cells.length; i++) this.cellIdx[f.cells[i]] = i; });

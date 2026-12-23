@@ -403,6 +403,147 @@
     "wrong": 2,
     "open": 15
    }
+  },
+  {
+   "version": "0.3.0",
+   "source": "dc9af6c8ad3886e3",
+   "image": {
+    "distance": 1.38,
+    "slope": 1.04,
+    "flat": 20.25,
+    "contrast": 35.44,
+    "colour": 28.37,
+    "range": 141.0
+   },
+   "views": {
+    "rice": {
+     "distance": 2.34,
+     "slope": 1.1,
+     "flat": 15.17,
+     "contrast": 49.66,
+     "colour": 42.42,
+     "range": 189.0,
+     "triangles": 3205594,
+     "calls": 51
+    },
+    "transplanting": {
+     "distance": 1.41,
+     "slope": 1.04,
+     "flat": 29.0,
+     "contrast": 41.2,
+     "colour": 15.9,
+     "range": 179.0,
+     "triangles": 3328606,
+     "calls": 76
+    },
+    "harvest": {
+     "distance": 2.02,
+     "slope": 0.99,
+     "flat": 4.83,
+     "contrast": 27.74,
+     "colour": 42.2,
+     "range": 125.0,
+     "triangles": 3225910,
+     "calls": 54
+    },
+    "straw": {
+     "distance": 2.95,
+     "slope": 0.85,
+     "flat": 14.5,
+     "contrast": 28.48,
+     "colour": 33.89,
+     "range": 111.0,
+     "triangles": 3212530,
+     "calls": 52
+    },
+    "fire": {
+     "distance": 1.05,
+     "slope": 1.12,
+     "flat": 12.17,
+     "contrast": 51.68,
+     "colour": 32.86,
+     "range": 183.0,
+     "triangles": 3252194,
+     "calls": 65
+    },
+    "burned": {
+     "distance": 1.07,
+     "slope": 1.21,
+     "flat": 18.5,
+     "contrast": 30.49,
+     "colour": 21.46,
+     "range": 108.0,
+     "triangles": 1437398,
+     "calls": 52
+    },
+    "wheat": {
+     "distance": 2.53,
+     "slope": 1.03,
+     "flat": 30.0,
+     "contrast": 32.16,
+     "colour": 56.93,
+     "range": 154.0,
+     "triangles": 3205594,
+     "calls": 51
+    },
+    "village": {
+     "distance": 1.04,
+     "slope": 0.98,
+     "flat": 24.0,
+     "contrast": 43.09,
+     "colour": 23.88,
+     "range": 154.0,
+     "triangles": 1417142,
+     "calls": 49
+    },
+    "landscape": {
+     "distance": 1.34,
+     "slope": 1.01,
+     "flat": 47.5,
+     "contrast": 38.72,
+     "colour": 23.24,
+     "range": 128.0,
+     "triangles": 1458434,
+     "calls": 56
+    },
+    "overhead": {
+     "distance": 0.98,
+     "slope": 1.25,
+     "flat": 22.0,
+     "contrast": 24.42,
+     "colour": 23.27,
+     "range": 94.0,
+     "triangles": 1437794,
+     "calls": 53
+    }
+   },
+   "satellite": {
+    "distance": 1.67,
+    "worst": 2.21,
+    "spread": 35.25,
+    "inner": 4.07,
+    "edges": 24.73,
+    "slope": 1.64,
+    "grain": 0.21
+   },
+   "geometry": {
+    "triangles": 3006220,
+    "instances": 30206,
+    "meshes": 93,
+    "textures": 36,
+    "drawn": 1458434,
+    "calls": 56
+   },
+   "download": 6.8,
+   "tests": {
+    "passed": 34,
+    "of": 34
+   },
+   "inference": {
+    "right": 39,
+    "wrong": 2,
+    "open": 19
+   }
   }
  ]
 }

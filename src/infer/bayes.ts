@@ -44,8 +44,8 @@ export function makeBank(w: World, year: number, M = 3000, seed = 1, hr?: [numbe
 }
 /** Share of the contrast between burned and unburned parts that survives a sensor's pixel size: 1 is fully resolved, 0 fully mixed. */
 const RESOLVED: Record<string, [number, number]> = { vhr: [1, 0.85], planet: [0.95, 0.3], s2: [0.75, 0.05] };
-/** Relative spread of the outer fifths within a uniform field, from vigour, moisture, residue rows and noise. */
-const SPREAD: Record<string, number> = { vhr: 0.03, planet: 0.04, s2: 0.03 };
+/** Relative spread of the outer fifths within a uniform field, from vigour, moisture, residue rows and noise. Medians over uniform fields of seeds 9001 to 9003. */
+const SPREAD: Record<string, number> = { vhr: 0.10, planet: 0.10, s2: 0.065 };
 function predict(b: Bank, p: Particle, t: number, o: Obs, sar: boolean): number[] {
   const k = Math.max(0, Math.floor(t) - 1 - b.from) * S, bands = o.bands, n = bands.length, sf = SOILS[b.soil].f, m = bands.map(() => 0), R = p.traj.map(tr => { const s = zoneSurf(tr, k); return bands.map(q => (sar ? sigmaSurf(q as 'VV' | 'VH', s, tr[k + Z.ROUGH], tr[k + Z.LOOSE] + tr[k + Z.STUB]) : reflect(s, BI[q as Band], sf))); });
   R.forEach((r, j) => r.forEach((v, q) => { m[q] += p.fr[j] * v; })); if (sar) return m.map(v => 10 * Math.log10(v));
@@ -83,7 +83,7 @@ export function fireObs(w: World, sim: FieldSim, day: number, o: ObsOpts): Obs |
 export function planObs(o: ObsOpts, from: number, to: number): { sensor: SensorId; day: number }[] { const r: { sensor: SensorId; day: number }[] = []; for (const s of ['vhr', 'planet', 's2', 's1', 'viirs'] as SensorId[]) for (const d of acquisitions(s, o, from, to)) if (s !== 'planet' || d % 2 === 0) r.push({ sensor: s, day: d }); return r.sort((a, b) => a.day - b.day); }
 
 /** Likelihood settings: additive and relative model error, and the tempering exponent. Chosen by the calibration check in tests/ and docs/. */
-export const TUNE = { a: 0.01, b: 0.08, lam: 0.5, ess: 5, out: 0.04 };
+export const TUNE = { a: 0.01, b: 0.12, lam: 0.5, ess: 5, out: 0.04 };
 const llCache = new WeakMap<Bank, WeakMap<Obs, { l: Float32Array; k: number }>>();
 /** log p(x | particle) for every particle. Robust: a small share (TUNE.out) of observations may be contaminated by unmasked shadow or haze. */
 function logLik(b: Bank, o: Obs): Float32Array {

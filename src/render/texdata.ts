@@ -2,7 +2,7 @@ import type { World } from '../sim/world';
 import { N, Z, LC, dayOffsets } from '../sim/world';
 import { evalLatent, allocLatent, FULL, type Latent } from '../observe/latent';
 import { cloudParams } from '../observe/sensors';
-import { expn, MATERIALS, MAT_KEYS, SOILS, CURV } from '../spectral/materials';
+import { expn, canopyFactor, MATERIALS, MAT_KEYS, SOILS, CURV } from '../spectral/materials';
 
 /**
  * State textures for the 3D view. They are computed from the same latent surface as every satellite image.
@@ -22,11 +22,11 @@ export function buildTextures(w: World, t: number, shadeField = -1): TexData {
   const st = MAT_KEYS.map(k => bi.map(q => m[k].r[q])), enc = (v: number) => (v <= 0 ? 0 : v >= 0.6 ? 255 : (Math.sqrt(v / 0.6) * 255) | 0), lut = new Uint8Array(1024); for (let i = 0; i < 1024; i++) lut[i] = enc(i / 1024 * 0.6); const E = (v: number) => lut[v >= 0.6 ? 1023 : v < 0 ? 0 : (v * 1706.6) | 0];
   for (let i = 0; i < n; i++) {
     const j = i * 4, fid = L.fieldId[i], mt = lt.mat[i], sh = fid >= 0 && fid === shadeField ? 0.42 : 1;
-    if (mt && L.lc[i] !== LC.FIELD) { const s = st[(L.crown[i] ? MAT_KEYS.indexOf('dirt') : mt - 1)], v = L.lc[i] === LC.BUND ? 0.6 : 0.85 + 0.15 * lt.shade[i]; for (let q = 0; q < 3; q++) a[j + q] = E(s[q] * v); a[j + 3] = L.lc[i] === LC.CANAL ? 255 : 0; continue; }
+    if (mt && L.lc[i] !== LC.FIELD) { const s = st[(L.crown[i] ? MAT_KEYS.indexOf('dirt') : mt - 1)], v = (L.lc[i] === LC.BUND ? 0.6 : 1) * Math.min(1.5, lt.shade[i]); for (let q = 0; q < 3; q++) a[j + q] = E(s[q] * v); a[j + 3] = L.lc[i] === LC.CANAL || L.lc[i] === LC.POND ? 255 : 0; continue; }
     const sm = lt.sm[i], es = expn(cu * sm), c0 = lt.char[i], a0 = lt.ash[i], f = lt.res[i], wt = lt.water[i], ws = lt.weath[i], sk = 1 - 0.35 * sm, T = lt.laiG[i] + lt.laiS[i], g = T > 1e-3 ? lt.laiG[i] / T : 0, er = lt.ear[i];
     for (let q = 0; q < 3; q++) {
       const rs = (wet[q] + (dry[q] - wet[q]) * es) * lt.shade[i], so = (sd[q] + (sw[q] - sd[q]) * ws) * sk; let v = c0 * ch[q] + a0 * as[q] + (1 - c0 - a0) * (f * so + (1 - f) * rs); v = wt * wa[q] + (1 - wt) * v; a[j + q] = E(v * sh);
-      const can = g * cg[q] + (1 - g) * cs[q]; b[j + q] = E((can + (cs[q] - can) * 0.3 * er * g) * (1.18 + g * (TRANS[q] + 0.27)) * sh);
+      const can = g * cg[q] * canopyFactor(bi[q], lt.vig[i], lt.crop[i]) + (1 - g) * cs[q]; b[j + q] = E((can + (cs[q] - can) * 0.3 * er * g) * (1.18 + g * (TRANS[q] + 0.27)) * sh);
     }
     a[j + 3] = wt * 255; b[j + 3] = 255 * (1 - expn(0.62 * T)); c[j] = Math.min(255, lt.hgt[i] * 85); c[j + 1] = Math.min(255, lt.furr[i] * 32); c[j + 2] = sm * 255; c[j + 3] = f * 255; e[j] = er * 255; e[j + 1] = Math.min(255, lt.stub[i] * 64); e[j + 2] = ws * 255; e[j + 3] = Math.min(255, a0 * 600);
     if (fid >= 0) { d[j + 1] = L.fields[fid].rowDir * 255; d[j + 2] = Math.min(255, lt.stubH[i] * 510); d[j + 3] = c0 * 255; } else { b[j + 3] = Math.min(200, b[j + 3]); }

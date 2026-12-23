@@ -2,7 +2,7 @@ import { RNG, hash, fbm, noise2 } from '../core/rng';
 
 /** Scene is N x N cells of 1 m. x runs east, y runs south (raster convention). */
 export const N = 720;
-export const LC = { FIELD: 0, BUND: 1, TRACK: 2, ROAD: 3, CANAL: 4, BANK: 5, VILLAGE: 6, ROOF: 7, GROVE: 8, HUT: 9 } as const;
+export const LC = { FIELD: 0, BUND: 1, TRACK: 2, ROAD: 3, CANAL: 4, BANK: 5, VILLAGE: 6, ROOF: 7, GROVE: 8, HUT: 9, POND: 10 } as const;
 export type Pt = [number, number];
 export interface Field {
   id: number; poly: Pt[]; cells: Int32Array; area: number; cx: number; cy: number;
@@ -10,7 +10,7 @@ export interface Field {
   rowDir: 0 | 1; bbox: [number, number, number, number]; edge: Float32Array; ucoord: Float32Array; vcoord: Float32Array;
 }
 export interface Tree { x: number; y: number; r: number; h: number; kind: 0 | 1 | 2 }
-export interface Building { x: number; y: number; w: number; d: number; h: number; tone: number; kind: 'house' | 'hut' | 'tank' | 'shed' }
+export interface Building { x: number; y: number; w: number; d: number; h: number; tone: number; kind: 'house' | 'hut' | 'tank' | 'shed' | 'stack'; /** Yard behind a house: width, depth and the side it lies on. */ yard?: [number, number, 1 | -1] }
 export interface Layout {
   seed: number; theta: number; lc: Uint8Array; fieldId: Int16Array; crown: Uint8Array;
   fields: Field[]; trees: Tree[]; buildings: Building[]; tubewells: Pt[]; poles: Pt[];
@@ -104,13 +104,24 @@ export function makeLayout(seed: number, opts: { fieldScale?: number } = {}): La
   const inS = (p: Pt, m = 3) => p[0] > m && p[1] > m && p[0] < N - m && p[1] < N - m;
   const lcAt = (p: Pt) => lc[(p[1] | 0) * N + (p[0] | 0)];
   if (village) {
-    const [a, c, b, d] = village;
-    for (let u = a + 10; u < b - 12; u += 19) for (let v = c + 10; v < d - 8; v += 16) {
-      if (rng.chance(0.14)) continue; const p = toWorld(u + rng.range(-1.5, 1.5), v + rng.range(-1.5, 1.5));
-      if (inS(p, 12)) buildings.push({ x: p[0], y: p[1], w: rng.range(9, 14), d: rng.range(8, 11.5), h: rng.chance(0.4) ? 6.4 : 3.4, tone: rng.next(), kind: 'house' });
+    // Pairs of lots back to back between lanes. Houses face the lane; the yard behind holds a shed, fodder and trees.
+    const [a, c, b, d] = village, pond = [a + 26, d - 20, 17, 11];
+    let v = c + 5; for (let side: 1 | -1 = 1, k = 0; v + 17 < d - 4; k++, side = side === 1 ? -1 : 1) {
+      for (let u = a + 5, i = 0; u < b - 14; i++) {
+        const w = rng.range(8.5, 14.5), depth = 17; if (i && i % 5 === 0) { u += 3.6; } if (u + w > b - 4) break; const cu = u + w / 2, cv = v + depth / 2; u += w + (rng.chance(0.25) ? rng.range(0.6, 2) : 0.15);
+        if (Math.hypot((cu - pond[0]) / (pond[2] + 9), (cv - pond[1]) / (pond[3] + 9)) < 1) continue;
+        if (rng.chance(0.09)) { const p = toWorld(cu, cv); if (inS(p, 12)) trees.push({ x: p[0], y: p[1], r: rng.range(3.4, 5.2), h: rng.range(8, 12), kind: 1 }); continue; }
+        const hd = rng.range(7, 10.5), p = toWorld(cu, side === 1 ? v + hd / 2 : v + depth - hd / 2); if (!inS(p, 12)) continue;
+        buildings.push({ x: p[0], y: p[1], w: w - 0.1, d: hd, h: rng.chance(0.34) ? 6.6 : 3.5, tone: rng.next(), kind: 'house', yard: [w - 0.1, depth - hd - 0.1, side] });
+        if (rng.chance(0.55)) { const sw = rng.range(3.2, 5.5), q = toWorld(cu + (rng.chance(0.5) ? 1 : -1) * (w / 2 - sw / 2 - 0.4), side === 1 ? v + depth - 1.9 : v + 1.9); if (inS(q, 12)) buildings.push({ x: q[0], y: q[1], w: sw, d: 3, h: 2.5, tone: rng.next(), kind: 'shed' }); }
+        if (rng.chance(0.42)) { const q = toWorld(cu + rng.range(-w / 3, w / 3), side === 1 ? v + hd + 3 : v + depth - hd - 3); if (inS(q)) trees.push({ x: q[0], y: q[1], r: rng.range(1.8, 3.6), h: rng.range(5, 9.5), kind: 1 }); }
+      }
+      v += side === 1 ? 17 : 17 + 4.2;
     }
-    const tp = toWorld(a + 74, c + 58); if (inS(tp, 12)) buildings.push({ x: tp[0], y: tp[1], w: 5, d: 5, h: 17, tone: 0.5, kind: 'tank' });
-    for (let k = 0; k < 40; k++) { const p = toWorld(rng.range(a, b), rng.range(c, d)); if (inS(p)) trees.push({ x: p[0], y: p[1], r: rng.range(2.2, 4.6), h: rng.range(6, 11), kind: 1 }); }
+    const tp = toWorld(b - 12, c + 58); if (inS(tp, 12)) buildings.push({ x: tp[0], y: tp[1], w: 5, d: 5, h: 17, tone: 0.5, kind: 'tank' });
+    for (let k = 0; k < 9; k++) { const p = toWorld(a + rng.range(2, 60), d - rng.range(2, 9)); if (inS(p, 8) && lcAt(p) === LC.VILLAGE && Math.hypot(p[0] - toWorld(pond[0], pond[1])[0], p[1] - toWorld(pond[0], pond[1])[1]) > pond[2] + 3) buildings.push({ x: p[0], y: p[1], w: rng.range(3.4, 5), d: rng.range(3.4, 5), h: rng.range(2.6, 4), tone: rng.next(), kind: 'stack' }); }
+    for (let k = 0; k < 16; k++) { const t = k / 16 * 6.283, p = toWorld(pond[0] + Math.cos(t) * (pond[2] + 4), pond[1] + Math.sin(t) * (pond[3] + 4)); if (rng.chance(0.55) && inS(p) && lcAt(p) === LC.VILLAGE) trees.push({ x: p[0], y: p[1], r: rng.range(2.4, 4.4), h: rng.range(6, 11), kind: 1 }); }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (lc[y * N + x] !== LC.VILLAGE) continue; const [u, w] = toUV(x + 0.5, y + 0.5), e = Math.hypot((u - pond[0]) / pond[2], (w - pond[1]) / pond[3]) + (fbm(x / 9, y / 9, ns + 4, 2) - 0.5) * 0.35; if (e < 1) lc[y * N + x] = LC.POND; }
   }
   for (const f of fields) if (rng.chance(0.26) && f.area > 4000) {
     // Tube-well hut on the field corner nearest a track.
@@ -125,7 +136,7 @@ export function makeLayout(seed: number, opts: { fieldScale?: number } = {}): La
   for (const f of fields) for (let i = 0; i < f.poly.length; i++) if (rng.chance(0.035)) { const p = f.poly[i]; if (inS(p)) trees.push({ x: p[0], y: p[1], r: rng.range(1.8, 3.4), h: rng.range(5, 9), kind: 1 }); }
   for (let s = -L; s < L; s += 45) { const p = toWorld(roadU + 6.2, s); if (inS(p)) poles.push(p); }
   // Burn structures and crowns into the raster so that satellites see them too.
-  for (const b of buildings) { const c = Math.cos(theta), s = Math.sin(theta); for (let y = Math.floor(b.y - 10); y < b.y + 10; y++) for (let x = Math.floor(b.x - 10); x < b.x + 10; x++) { if (x < 0 || y < 0 || x >= N || y >= N) continue; const dx = x + 0.5 - b.x, dy = y + 0.5 - b.y, u = dx * c + dy * s, v = -dx * s + dy * c; if (Math.abs(u) < b.w / 2 && Math.abs(v) < b.d / 2) lc[y * N + x] = b.kind === 'hut' ? LC.HUT : LC.ROOF; } }
+  for (const b of buildings) { const c = Math.cos(theta), s = Math.sin(theta); for (let y = Math.floor(b.y - 10); y < b.y + 10; y++) for (let x = Math.floor(b.x - 10); x < b.x + 10; x++) { if (x < 0 || y < 0 || x >= N || y >= N) continue; const dx = x + 0.5 - b.x, dy = y + 0.5 - b.y, u = dx * c + dy * s, v = -dx * s + dy * c; if (Math.abs(u) < b.w / 2 && Math.abs(v) < b.d / 2) lc[y * N + x] = b.kind === 'hut' || b.kind === 'stack' ? LC.HUT : LC.ROOF; } }
   for (const t of trees) for (let y = Math.floor(t.y - t.r); y <= t.y + t.r; y++) for (let x = Math.floor(t.x - t.r); x <= t.x + t.r; x++) { if (x < 0 || y < 0 || x >= N || y >= N) continue; const d = Math.hypot(x + 0.5 - t.x, y + 0.5 - t.y); if (d < t.r * (0.8 + 0.4 * noise2(x * 0.9, y * 0.9, 5))) crown[y * N + x] = 1; }
   return { seed, theta, lc, fieldId, crown, fields, trees, buildings, tubewells, poles, roadLine, canalLine, toWorld, toUV };
 }

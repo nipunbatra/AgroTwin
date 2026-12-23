@@ -154,6 +154,7 @@ def main():
     subprocess.run(['npx', 'vitest', 'run', '--exclude', 'tests/release.test.ts', '--reporter=json', f'--outputFile={report}'], cwd=a.source, capture_output=True)
     t = json.loads(report.read_text()); entry['tests'] = {'passed': t['numPassedTests'], 'of': t['numTotalTests']}
     print(json.dumps({k: v for k, v in entry.items() if k != 'views'}))
+    c = next(r for r in json.loads((pathlib.Path(a.source) / 'docs/inference_check.json').read_text())['byScenario'] if r['scenario'] == 'all'); entry['inference'] = {'right': c['correct'], 'wrong': c['wrong'], 'open': c['notIdentifiable']}
     if a.trial: return
 
     hist = json.loads(HISTORY.read_text()) if HISTORY.exists() else {}

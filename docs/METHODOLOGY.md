@@ -23,6 +23,8 @@ A partial operation uses a rank map of the field: every cell receives a rank in 
 
 Cells with the same combination of partial operations form a zone. Each zone is integrated as a separate dynamical system. One field can thus contain harvested, standing, wet and burned parts together. Persistent noise fields add variation in vigour, moisture and residue within zones.
 
+Persistent differences inside and between fields (`fieldStructure` in `src/sim/world.ts`) act on vigour, moisture and the tone of bare soil: fertility and soil tone of the field, border strips 11 to 17 m wide with unequal irrigation, drier strip ends, compacted headlands, poor growth under trees, levelled patches, and weeds that follow the grass season. Their directions are well known; their sizes are illustrative. The 3D view and every sensor read the same values.
+
 ## 2. State dynamics (simplified physical modelling)
 
 - **Water**: a 5 cm surface store and a root-zone store. Infiltration drops when a puddled layer exists. Evaporation follows reference evapotranspiration, canopy and residue cover.
@@ -44,8 +46,9 @@ Transplanting in the central Punjab scenario opens on 11 June 2024 (an assumptio
 1. Material fractions (soil, straw, char, ash, water) mix linearly. Soil darkens exponentially with moisture (Lobell and Asner form).
 2. The canopy attenuates the background by Beer-Lambert extinction with band-dependent coefficients.
 3. Ten bands are computed at 1 m from the same latent surface. RGB is never recoloured into other bands.
-4. A date-specific shift models misregistration. A separable Gaussian approximates the point-spread function during aggregation. Mixed pixels arise here.
-5. Cloud, shadow, haze, gain error and additive noise follow. An imperfect aerosol estimate is then removed, and an imperfect quality mask is delivered: it finds bright cloud well and shadow poorly, as Walker et al. report.
+4. Green-canopy reflectance varies with vigour and crop: vigorous leaves are darker in the visible and brighter in the near infrared. The soil tone acts more strongly in the visible than in the SWIR.
+5. A date-specific shift models misregistration, and Sentinel-2 bands are shifted against each other by a tenth of a pixel (one standard deviation). A separable Gaussian approximates the point-spread function during aggregation. Mixed pixels arise here.
+6. Cloud, shadow, haze, gain error and additive noise follow. An imperfect aerosol estimate is then removed, and an imperfect quality mask is delivered: it finds bright cloud well and shadow poorly, as Walker et al. report.
 
 Sentinel-2-like B5, B6, B7, B8A, B11 and B12 stay at 20 m. The Planet-like and 1 m sensors have no shortwave infrared band.
 
@@ -67,11 +70,11 @@ This observer knows the simulator, the weather and the practice library. Its per
 
 | Observation scenario | Fields | Correct verdict | Wrong verdict | Not identifiable | Brier score |
 |---|---|---|---|---|---|
-| Nominal multi-sensor | 60 | 43 | 2 | 15 | 0.076 |
-| Frequent 3 m with occasional 1 m | 60 | 42 | 2 | 16 | 0.079 |
-| Sentinel-2, Sentinel-1, VIIRS | 60 | 29 | 4 | 27 | 0.167 |
-| Sentinel-2 under heavy cloud | 60 | 8 | 2 | 50 | 0.234 |
-| 1 m image every three months | 60 | 5 | 1 | 54 | 0.233 |
+| Nominal multi-sensor | 60 | 39 | 2 | 19 | 0.071 |
+| Frequent 3 m with occasional 1 m | 60 | 41 | 1 | 18 | 0.076 |
+| Sentinel-2, Sentinel-1, VIIRS | 60 | 18 | 0 | 42 | 0.185 |
+| Sentinel-2 under heavy cloud | 60 | 1 | 1 | 58 | 0.26 |
+| 1 m image every three months | 60 | 1 | 1 | 58 | 0.214 |
 
 Unseen seeds 101 to 103, observations to 20 December. The verdict asks whether the field was burned.
 
@@ -93,6 +96,7 @@ Thresholds and two small logistic classifiers (`npm run train`) trained on seeds
 
 ## 10. Known limitations
 
+- Sentinel-2 noise and band registration are set from ESA's specified signal-to-noise ratios (142 to 174 in the 10 m bands) and registration limit (0.3 pixels, three standard deviations). The width of the point-spread function, 1.35 pixels, is an assumption. The comparison with a real scene (`scripts/quality/satellite.py`) uses farmland on the Austrian-German border, not Punjab.
 - No radiative transfer, topography, BRDF or adjacency effects.
 - No roadside burning, brick kilns or other thermal sources, so ambiguous fire detections arise only from several fields sharing a footprint.
 - Wheat residue burning in April and May is included at low frequency; the inference module does not cover it.

@@ -2,6 +2,35 @@
 
 Newest version first. Every version has an entry here and a set of measurements in `src/data/quality.json`. Both are shown at <https://nipunbatra.github.io/AgroTwin/progress.html>.
 
+## 0.3.0 (2026-12-23)
+
+Structure inside and between fields, shared by the 3D view and every satellite image.
+
+### Added
+- Border strips with unequal irrigation, compacted headlands, drier strip ends, poor growth under trees, levelled patches, weeds and grassy field margins.
+- Leaf pigment and canopy density that vary with crop and vigour. In earlier versions every dense canopy had the same colour.
+- Village on lots with lanes, yards, sheds, a pond, straw stacks, parapets, stair heads and water tanks.
+- Flames from a simulated flow, played as a flipbook, and dense lit smoke.
+- Registration error between Sentinel-2 bands, within the specified 0.3 pixels.
+
+### Changed
+- Sentinel-2 noise follows the mission's specified signal-to-noise ratios, and images are slightly softer (an assumption). They are less grainy.
+- Edges of burned patches are ragged instead of following one-metre cells.
+- Machinery has rounded bodies and dust.
+- Crop stands have taller, shorter and darker patches.
+- Burned-area classifiers retrained, and the variation inside fields assumed by the event inference measured again on the new landscapes.
+
+### Fixed
+- Trees glowed at dusk, because light passing through leaves ignored the strength of the sun.
+- Ripe crops looked like a pile of sticks from above.
+
+### Known faults
+- Eye-level views of crops are still two to three times as far from photographs as a typical photograph. Fine detail is too even across the field.
+- Event inference is less certain, because fields now differ more. With all sensors it is right for 39, wrong for 2 and undecided for 19 of 60 held-out fields (43, 2 and 15 before). With few images it is now undecided far more often.
+- Contrast between fields is lower than in the real scene. Part of this is the synchronous Punjab calendar.
+- Canopy pigment, weeds and strip effects have plausible directions, not measured sizes.
+- Tractors and the combine are simplified shapes.
+
 ## 0.2.0 (2026-12-23)
 
 Plants, straw and soil rendered from modelled geometry.

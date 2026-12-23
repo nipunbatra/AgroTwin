@@ -63,7 +63,7 @@ export function observe(w: World, id: SensorId, day: number, o: ObsOpts, only?: 
   if (s.kind === 'sar') {
     for (const b of names) { const a = aggregate(sigma0(lt, b as 'VV' | 'VH'), win.w, win.h, g, g * s.psfFactor, gx, gy), L = s.enl!; for (let i = 0; i < a.d.length; i++) a.d[i] = 10 * Math.log10(Math.max(1e-5, a.d[i] * (o.noise > 0 ? 1 + (r.gamma(L) / L - 1) * Math.min(1, o.noise) : 1))); bands[b] = { gsd: g, ...a }; }
   } else for (const b of names as Band[]) {
-    const gb = s.bands[b], a = aggregate(bandRaster(w, lt, BI[b]), win.w, win.h, gb, gb * s.psfFactor, gx, gy), gain = 1 + r.normal(0, s.noiseMul * 0.6 * o.noise), ra = gb / g; let gi = r.int(0, 65535); const nm = s.noiseMul * 0.5 * o.noise, na = s.noiseAdd * o.noise;
+    const gb = s.bands[b], a = aggregate(bandRaster(w, lt, BI[b]), win.w, win.h, gb, gb * s.psfFactor, gx + r.normal(0, 0.1 * gb) * Math.min(1, o.geoloc), gy + r.normal(0, 0.1 * gb) * Math.min(1, o.geoloc)), gain = 1 + r.normal(0, s.noiseMul * 0.6 * o.noise), ra = gb / g; let gi = r.int(0, 65535); const nm = s.noiseMul * 0.5 * o.noise, na = s.noiseAdd * o.noise;
     for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) {
       const i = y * a.w + x; let c = 0, q = 0, n = 0; if (!f0) for (let yy = 0; yy < ra; yy++) for (let xx = 0; xx < ra; xx++) { const X = x * ra + xx, Y = y * ra + yy; if (X < cw && Y < ch) { c += cloud[Y * cw + X]; q += shadow[Y * cw + X]; n++; } } if (n) { c /= n; q /= n; }
       let v = a.d[i] * (1 - q * (1 - SHADOW_T[b])); v = hazeApply(v, b, h); v = v * (1 - c) + CLOUD_R[b] * c; v = v * gain * (1 + nm * GAUSS[gi++ & 65535]) + na * GAUSS[(gi * 7 + 31) & 65535]; a.d[i] = Math.max(0.001, hazeInvert(v, b, hEst));

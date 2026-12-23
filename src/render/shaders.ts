@@ -13,20 +13,21 @@ vec4 tile1(float l,vec2 p){ vec2 q=p*vec2(-1.,1.)*.97+vec2(.37,.11); float m=smo
 `;
 /** Ground: one displaced sheet whose colour, relief and gloss all come from the state textures. */
 export const GROUND_VERT_PARS = /* glsl */`
-uniform sampler2D tC,tB; uniform vec3 uEye,uCen; uniform float uFar,uNear0,uNear1,uDisp; varying vec2 vW; varying float vLift;
+uniform sampler2D tC,tB; uniform vec3 uEye,uCen; uniform float uFar,uNear0,uNear1,uDisp; varying vec2 vW; varying float vLift; varying float vSteep;
 `;
 export const GROUND_VERT = /* glsl */`
-vec3 transformed=vec3(position); vW=position.xz; vLift=0.;
+vec3 transformed=vec3(position); vW=position.xz; vLift=0.; vSteep=0.;
 { vec2 uv0=(position.xz+360.)/720.; if(uDisp>.5&&uv0.x>0.&&uv0.x<1.&&uv0.y>0.&&uv0.y<1.){ vec4 c=texture2D(tC,uv0); float cv=texture2D(tB,uv0).a; float d=distance(position.xz,uCen.xz)+uCen.y; float k=smoothstep(uNear0,uNear1,d);
- float hh=c.r*3.*smoothstep(.12,.7,cv)*.92; vLift=hh*mix(.5,1.,k); transformed.y+=vLift; } }
+ float hh=c.r*3.*smoothstep(.12,.7,cv)*.92; float el=smoothstep(.16,.62,uEye.y/distance(uEye,vec3(position.x,0.,position.z)))*smoothstep(3.,9.,uEye.y); vSteep=el; vLift=hh*mix(mix(.5,.90,el),1.,k); transformed.y+=vLift; } }
 `;
 export const GROUND_FRAG_PARS = /* glsl */`
-uniform sampler2D tA,tB,tC,tD,tE; uniform vec3 uEye,uCen,uSky,uHorC,uSunDir; uniform float uFar,uTheta,uTime,uNear0,uNear1,uBright,uKind; varying vec2 vW; varying float vLift; float gWat; vec3 gN;
+uniform sampler2D tA,tB,tC,tD,tE; uniform vec3 uEye,uCen,uSky,uHorC,uSunDir; uniform float uFar,uTheta,uTime,uNear0,uNear1,uBright,uKind; varying vec2 vW; varying float vLift; varying float vSteep; float gWat; vec3 gN;
 ${COMMON}
 ${DETAIL}
 `;
 export const GROUND_FRAG = /* glsl */`
 { vec2 uv0=(vW+360.)/720.; vec4 A=texture2D(tA,uv0),B=texture2D(tB,uv0),C=texture2D(tC,uv0),E=texture2D(tE,uv0); vec4 D=texture2D(tD,(floor(clamp(uv0,0.,1.)*720.)+.5)/720.);
+ { vec2 jt=(vec2(vn(vW*1.7),vn(vW*1.7+9.))-.5)*1.7+(vec2(vn(vW*6.),vn(vW*6.+5.))-.5)*.5; vec4 J=texture2D(tD,(floor(clamp(uv0+jt/720.,0.,1.)*720.)+.5)/720.); if(J.g==D.g&&J.r==D.r) D.a=J.a; }
  if(uKind>.5){ D=vec4(0.); C.a=0.; } // bunds and banks
  float dist=distance(vec3(vW.x,0.,vW.y),uEye), px=max(length(dFdx(vW)),length(dFdy(vW))); // metres per screen pixel
  float fine=1.-smoothstep(.012,.06,px), mid=1.-smoothstep(.10,.9,px), rowk=1.-smoothstep(.035,.11,px), ptch=1.-smoothstep(.10,.34,px);
@@ -47,9 +48,9 @@ export const GROUND_FRAG = /* glsl */`
  // Canopy: top view of a modelled crop, coloured by the state.
  float cov=B.a, k=uFar>.5?1.:smoothstep(uNear0,uNear1,distance(vW,uCen.xz)+uCen.y); vec3 can=dec(B.rgb); float crop=floor(D.r*255./20.+.5), grass=(crop<.5&&cov>.02&&D.b<.02&&res<.4)||uKind>.5?1.:0.;
  if(cov>.01){ float ear=E.r, lay=crop>2.5?5.:(ear>.35?(crop>1.5?4.:3.):2.); vec2 cq=grass>.5?vW/1.9:(crop>2.5?aq/3.2:aq/1.35); vec4 g=tile1(lay,cq), g2=tile1(lay,cq/4.7+.4); float cf=1.-smoothstep(.02,.10,px); float t=mix(1.,pow(g.r*2.,1.35)*.95,cf)*mix(1.,.55+.9*g2.r,.65*mid);
-  vec3 lf=can*mix(vec3(1.),vec3(1.18,1.06,.80),(vn(vW*.33)-.5)*1.2*mid+.2)*t; lf=mix(lf,vec3(.285,.19,.07)*t*1.1,g.g*ear*.75*cf); float th=1.-cov; float ck=mix(cov,smoothstep(th-.16,th+.14,g.a*.9+.08),cf*(1.-smoothstep(.75,1.,cov)*.7)); if(grass>.5) ck=clamp(cov*1.5*mix(1.,smoothstep(.25,.7,mix(.5,vn(vW*1.1),ptch)*.7+g.a*.5),mid),0.,1.);
+  vec3 lf=can*mix(vec3(1.),vec3(1.18,1.06,.80),(vn(vW*.33)-.5)*1.2*mid+.2)*t; if(grass<.5) lf*=mix(1.,mix(.94,1.06,smoothstep(.28,.72,fb(vW*.055+vn(vW*.21)*.5))),smoothstep(.02,.4,vLift)); lf=mix(lf,vec3(.285,.19,.07)*t*1.1,g.g*ear*.75*cf); float th=1.-cov; float ck=mix(cov,smoothstep(th-.16,th+.14,g.a*.9+.08),cf*(1.-smoothstep(.75,1.,cov)*.7)); if(grass>.5) ck=clamp(cov*1.5*mix(1.,smoothstep(.25,.7,mix(.5,vn(vW*1.1),ptch)*.7+g.a*.5),mid),0.,1.);
   // Between plant cards the sheet is the shaded inside of the canopy.
-  float inner=(1.-k)*(1.-grass)*step(.02,vLift); lf*=1.-.42*inner; col*=1.-.55*cov*(1.-grass); col=mix(col,lf,ck); gN=mix(gN,vec3(0.,1.,0.),ck); wat*=1.-ck*.9; }
+  float inner=(1.-k)*(1.-grass)*step(.02,vLift); lf*=1.-.42*inner*(1.-vSteep); col*=1.-.55*cov*(1.-grass); col=mix(col,lf,ck); gN=mix(gN,vec3(0.,1.,0.),ck); wat*=1.-ck*.9; }
  gWat=wat; diffuseColor.rgb=col*uBright; }
 `;
 export const GROUND_NORMAL = /* glsl */`
@@ -93,15 +94,15 @@ vec3 transformed; { float ct=cos(uTheta),st=sin(uTheta); vec2 e=vec2(uEye.x*ct+u
  float crop=floor(D.r*255./20.+.5), sh=D.b*.5, ear=E.r; bool stub=crop<.5; float hgt=stub?sh/.4:C.r*3.; float dE=distance(cw,uEye.xz); float inside=step(0.,uv0.x)*step(uv0.x,1.)*step(0.,uv0.y)*step(uv0.y,1.);
  float dens=stub?clamp(E.g*4./1.6,0.,1.):clamp(B.a*1.7+.05,0.,1.); float on=step(fract(rnd*3.1),dens)*step(stub?.08:.05,hgt)*inside*step(uR0,dE)*(1.-step(uR1,dE))*(stub?step(.02,E.g):1.); if(D.r<.01&&!stub) on=0.;
  float lay=stub?5.:crop<1.5?(fract(rnd*5.7)<smoothstep(.15,.6,ear)?1.:0.):crop<2.5?(fract(rnd*5.7)<smoothstep(.10,.5,ear)?2.:0.):(crop<3.5||(crop>4.5&&crop<5.5))?4.:3.;
- float H=hgt*(.90+.22*fract(rnd*11.)); float wx=uStep*1.06; vT=vec3(aB.x*wx/max(.25,H)+fract(rnd*23.),aB.y,lay); 
+ float lodge0=fb(cw*.055+vn(cw*.21)*.5); float H=hgt*(.88+.24*fract(rnd*11.))*(stub?1.:mix(.86,1.06,smoothstep(.25,.7,lodge0))); float wx=uStep*1.06; vT=vec3(aB.x*wx/max(.25,H)+fract(rnd*23.),aB.y,lay); 
  float gust=sin(uTime*1.7+root.x*.16+root.y*.11)+.5*sin(uTime*3.1+root.x*.4); vec2 tilt=(vec2(fract(rnd*41.),fract(rnd*53.))-.5)*.30*H*aB.y+vec2(.8,.5)*gust*uWind*.012*H*aB.y*(stub?0.:1.);
  transformed=vec3(root.x+tilt.x,H*aB.y,root.y+tilt.y); if(on<.5) transformed=vec3(root.x,-5.,root.y); vD=distance(transformed,uCam);
- vec3 can=dec(B.rgb), sc=dec(A.rgb); float pv=.84+.32*fb(root*.35); vec3 leaf=can*(.72+.50*fract(rnd*5.3))*pv; if(stub) leaf=mix(sc*1.2,vec3(.36,.285,.155),.45*(1.-D.a))*(.80+.4*fract(rnd*5.3)); vec3 V=normalize(transformed-uCam); float tr=pow(max(dot(V,uSunDir),0.),3.)*(stub?.15:.7)*aB.y; leaf*=1.+tr*vec3(1.2,1.35,.5);
+ vec3 can=dec(B.rgb), sc=dec(A.rgb); float lodge=fb(root*.055+vn(root*.21)*.5); float pv=(.80+.40*fb(root*.35))*mix(.78,1.18,smoothstep(.28,.72,lodge)); vec3 leaf=can*(.72+.50*fract(rnd*5.3))*pv; if(stub) leaf=mix(sc*1.2,vec3(.36,.285,.155),.45*(1.-D.a))*(.80+.4*fract(rnd*5.3)); vec3 V=normalize(transformed-uCam); float tr=pow(max(dot(V,uSunDir),0.),3.)*(stub?.15:.7)*aB.y; leaf*=1.+tr*vec3(1.2,1.35,.5);
  vCol=leaf*uBright; vAO=1.; vK=vec4(stub?0.:ear,stub?1.:0.,D.a,0.); }
 `;
 export const CARD_FRAG_PARS = /* glsl */`precision highp sampler2DArray; uniform sampler2DArray uCards; uniform float uBright; varying vec3 vCol; varying float vAO; varying vec3 vT; varying vec4 vK; varying float vD;
 `;
-export const CARD_FRAG = /* glsl */`{ vec4 g=texture(uCards,vT); vec2 fw=fwidth(vT.xy)*512.; float lod=max(0.,log2(max(fw.x,fw.y))); float al=g.a*(1.+lod*.32); if(al<.42) discard; float t=g.r*2.; t=pow(t,1.7)*.86*mix(.50,1.08,smoothstep(0.,.95,vT.y)); vec3 c=vCol*t; vec3 gold=vec3(.285,.185,.066)*uBright*t; c=mix(c,gold,g.g*(vK.x*.85+.18*(1.-vK.y)*(1.-vK.x))); diffuseColor.rgb=c; }`;
+export const CARD_FRAG = /* glsl */`{ vec4 g=texture(uCards,vT); vec2 fw=fwidth(vT.xy)*512.; float lod=max(0.,log2(max(fw.x,fw.y))); float al=g.a*(1.+lod*.32); if(al<.42) discard; float t=g.r*2.; float fd=smoothstep(8.,75.,vD); t=mix(pow(t,1.7)*.86,.74,fd*.65)*mix(mix(.42,.66,fd),1.10,smoothstep(0.,.95,vT.y)); vec3 c=vCol*t; vec3 gold=vec3(.285,.185,.066)*uBright*t; c=mix(c,gold,g.g*(vK.x*.85+.18*(1.-vK.y)*(1.-vK.x))); diffuseColor.rgb=c; }`;
 /** Leaf clusters of trees. */
 export const CROWN_FRAG = /* glsl */`{ vec4 g=texture(uCards,vec3(vCu,uLeaf)); vec2 fw=fwidth(vCu)*512.; float lod=max(0.,log2(max(fw.x,fw.y))); float al=g.a*(1.+lod*.34); if(al<.40) discard; diffuseColor.rgb*=mix(1.,g.r*2.05,.85)*vShade; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.12,.075)*g.r*2.,g.g*.55); }`;
 export const STRAW_VERT = /* glsl */`
@@ -116,14 +117,16 @@ varying vec3 vD; uniform vec3 uSunDir,uZen,uHor,uSunCol,uFog; uniform float uClo
 float cum(vec2 p){ float a=.5,v=0.; for(int i=0;i<6;i++){ v+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return v; }
 void main(){ vec3 d=normalize(vD); float y=max(d.y,0.); vec3 c=mix(uHor,uZen,pow(smoothstep(0.,.80,y),.62)); float s=max(dot(d,uSunDir),0.); c+=uSunCol*(pow(s,1400.)*10.*(1.-uCloud*.9)+pow(s,6.)*(.08+.26*uHaze)+pow(s,48.)*.20);
  if(d.y>.015){ vec2 p=d.xz/(d.y+.16)*1.25+uSeed; vec2 w=vec2(cum(p*.7+7.),cum(p*.7+19.)); float n=cum(p+w*1.3+uTime*.004); float lo=.70-.42*uCloud; float cv=smoothstep(lo,lo+.22,n)*smoothstep(.015,.16,d.y); float n2=cum(p+w*1.3+uTime*.004+uSunDir.xz*.10); float lit=clamp(.5+(n-n2)*3.2,0.,1.); vec3 cc=mix(vec3(.60,.64,.71),vec3(1.,.985,.96),lit); cc=mix(cc,vec3(.62,.65,.70),smoothstep(.45,.95,n)*uCloud*.7)*(.30+.72*clamp(uSunDir.y*3.,0.,1.)); cc=mix(cc,uHor,.40*uHaze+.12); c=mix(c,cc,cv*(.86-.5*uHaze)); }
- c=mix(uFog,c,smoothstep(-.004,.05,d.y)); gl_FragColor=vec4(c,1.);
+ c=mix(uFog,c,smoothstep(-.01,.11,d.y)); gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
-export const FLAME_VERT = /* glsl */`attribute vec4 iP; varying vec2 vU; varying float vR; uniform float uTime; void main(){ vU=uv; vR=iP.w; vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])); float s=(1.1+1.5*fract(iP.w*13.))*clamp(distance(cameraPosition,iP.xyz)*.012+.55,.6,2.6); float h=s*(.85+.25*sin(uTime*7.+iP.w*40.)); vec3 w=iP.xyz+r*(position.x)*s*.95+vec3(0.,(position.y+.5)*h*1.5,0.); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
-export const FLAME_FRAG = /* glsl */`varying vec2 vU; varying float vR; uniform float uTime; ${COMMON} void main(){ vec2 p=vec2((vU.x-.5)*2.,vU.y); float n=fb(vec2(p.x*2.2+vR*30.,p.y*2.4-uTime*2.6+vR*9.)); float w=(1.-p.y)*(.85-.3*p.y); float a=smoothstep(w,w*.25,abs(p.x+(n-.5)*.8*p.y))*smoothstep(1.02,.25,p.y+n*.55); if(a<.03) discard; vec3 c=mix(vec3(1.,.20,.02),vec3(1.,.72,.22),smoothstep(.15,.85,a*(1.15-p.y))); gl_FragColor=vec4(c*2.6*a,a*.85); }`;
-export const SMOKE_VERT = /* glsl */`attribute vec4 iP; varying vec2 vU; varying float vA; varying float vR; uniform float uTime; uniform vec2 uDrift; uniform float uPow; void main(){ vU=uv; float life=26.; float a=fract(uTime/life+iP.w); vR=iP.w; float sz=1.6+a*a*20.+a*7.; vec3 c=iP.xyz+vec3(uDrift.x*a*life*1.25,1.+pow(a,.72)*24.,uDrift.y*a*life*1.25)+vec3(sin(iP.w*50.+a*6.),0.,cos(iP.w*70.+a*5.))*a*3.2; vA=smoothstep(0.,.05,a)*pow(1.-a,1.35)*uPow; vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); gl_Position=projectionMatrix*viewMatrix*vec4(c+(r*position.x+u*position.y)*sz,1.); }`;
-export const SMOKE_FRAG = /* glsl */`varying vec2 vU; varying float vA; varying float vR; uniform float uTime; uniform vec3 uCol; ${COMMON} void main(){ vec2 p=(vU-.5)*2.; float r=length(p); float n=fb(p*1.6+vR*40.+uTime*.05); float a=smoothstep(1.,.1,r+(n-.5)*.9)*vA; if(a<.004) discard; gl_FragColor=vec4(uCol*(.82+.4*n),a*.34); 
+/** Flames: flipbook of a simulated flame (scripts/assets/flames.c). */
+export const FLAME_VERT = /* glsl */`attribute vec4 iP; varying vec2 vU; varying float vR; varying float vF; uniform float uTime; void main(){ vR=iP.w; float r1=fract(iP.w*13.7),r2=fract(iP.w*71.3),r3=fract(iP.w*29.1); vU=vec2(r3>.5?1.-uv.x:uv.x,uv.y); vF=uTime*15.+r2*32.; vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])); float s=(.55+1.25*r1*r1+.35*r2)*clamp(distance(cameraPosition,iP.xyz)*.004+.85,.8,1.7); vec3 w=iP.xyz+r*position.x*s*1.15+vec3(.18*s*(position.y+.5),(position.y+.5)*s*1.35,.08*s*(position.y+.5)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
+export const FLAME_FRAG = /* glsl */`varying vec2 vU; varying float vR; varying float vF; uniform sampler2D uFl; float fr(float i){ i=mod(i,32.); vec2 c=vec2(mod(i,8.),floor(i/8.)); vec2 u=clamp(vU,.01,.99); return texture2D(uFl,vec2((c.x+u.x)/8.,1.-(c.y+1.-u.y)/4.)).r; } void main(){ float i=floor(vF); float t=mix(fr(i),fr(i+1.),fract(vF)); if(t<.02) discard; float a=smoothstep(.02,.5,t); vec3 c=mix(vec3(.75,.09,.01),vec3(1.,.36,.05),smoothstep(.10,.45,t)); c=mix(c,vec3(1.,.74,.30),smoothstep(.45,.95,t)); gl_FragColor=vec4(c*(.6+2.2*t)*a,a*.8); }`;
+/** Smoke: lit sprites that widen, rise and drift with the wind. The low part of the plume is dense and bright, as for damp straw. */
+export const SMOKE_VERT = /* glsl */`attribute vec4 iP; varying vec2 vU; varying float vA; varying float vR; varying float vAge; uniform float uTime; uniform vec2 uDrift; uniform float uPow; void main(){ float life=34.; float a=fract(uTime/life+iP.w); vR=iP.w; vAge=a; float an=iP.w*40.+a*1.5*(fract(iP.w*7.)-.5); vec2 q=mat2(cos(an),sin(an),-sin(an),cos(an))*position.xy; vU=uv; float sz=2.2+a*13.+pow(a,2.)*20.; float rise=1.+pow(a,.8)*26.; vec3 c=iP.xyz+vec3(uDrift.x*(a*life*1.05+.05*rise),rise,uDrift.y*(a*life*1.05+.05*rise))+vec3(sin(iP.w*50.+a*6.),.5*sin(iP.w*31.),cos(iP.w*70.+a*5.))*(.6+a*5.); vA=smoothstep(0.,.03,a)*pow(1.-a,1.5)*uPow; vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); gl_Position=projectionMatrix*viewMatrix*vec4(c+(r*q.x+u*q.y)*sz,1.); }`;
+export const SMOKE_FRAG = /* glsl */`varying vec2 vU; varying float vA; varying float vR; varying float vAge; uniform sampler2D uSm; uniform vec3 uCol,uLit,uAmb; void main(){ float k=floor(vR*4.); vec2 c=vec2(mod(k,2.),floor(k/2.)); vec4 s=texture2D(uSm,(c+clamp(vU,.01,.99))*.5); float a=min(.92,s.r*vA*mix(1.25,.55,smoothstep(0.,.55,vAge))); if(a<.004) discard; vec3 col=uCol*(uAmb+uLit*(.35+1.25*s.g)); col=mix(col*vec3(1.08,.95,.80),col,smoothstep(0.,.10,vAge)); gl_FragColor=vec4(col,a);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;

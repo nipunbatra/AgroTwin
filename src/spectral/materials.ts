@@ -8,6 +8,8 @@ type M = { label: string; r: number[]; sd: number; ref: string[] };
 export const MATERIALS = cfg.materials as Record<string, M>;
 export const MAT_KEYS = Object.keys(MATERIALS);
 export const K_EXT = cfg.extinction_k.v;
+/** Factor on green-canopy reflectance for cell vigour v and crop id: pale, open canopies against dark, dense ones. */
+export const canopyFactor = (b: number, v: number, crop: number) => Math.exp(cfg.canopyVigour.v[b] * v + ((b < 4 ? cfg.cropCanopy.vis : cfg.cropCanopy.nir)[crop] ?? 0));
 export const CURV = BANDS.map((_, i) => (i >= 8 ? cfg.soilMoistureCurvature.swir : cfg.soilMoistureCurvature.vnir));
 /** Regional soil colour, expressed as band multipliers on the alluvial endmembers. */
 export const SOILS: Record<string, { label: string; f: number[] }> = {
@@ -21,7 +23,7 @@ const T = 2048, XM = 14; const ex = new Float32Array(T + 1); for (let i = 0; i <
 export const expn = (x: number) => (x >= XM ? 0 : ex[(x * (T / XM) + 0.5) | 0]);
 
 /** Physical surface description of one point: the interface between the farm model and every sensor. */
-export interface Surf { laiG: number; laiS: number; ear: number; water: number; char: number; ash: number; res: number; weath: number; sm: number; shade: number }
+export interface Surf { laiG: number; laiS: number; ear: number; water: number; char: number; ash: number; res: number; weath: number; sm: number; shade: number; vig?: number; crop?: number }
 /** Reflectance of a surface in band index b. Background is a linear mixture; the canopy attenuates it by Beer-Lambert extinction. */
 export function reflect(s: Surf, b: number, soil: number[]): number {
   const m = MATERIALS, dry = m.soilDry.r[b] * soil[b], wet = m.soilWet.r[b] * soil[b];
@@ -29,7 +31,7 @@ export function reflect(s: Surf, b: number, soil: number[]): number {
   const st = (m.strawDry.r[b] + (m.strawWeathered.r[b] - m.strawDry.r[b]) * s.weath) * (1 - 0.35 * s.sm);
   const land = s.char * m.char.r[b] + s.ash * m.ash.r[b] + (1 - s.char - s.ash) * (s.res * st + (1 - s.res) * rs);
   const bg = s.water * (0.75 * m.water.r[b] + 0.25 * wet) + (1 - s.water) * land, L = s.laiG + s.laiS; if (L < 0.001) return bg;
-  const t = expn(K_EXT[b] * L), g = s.laiG / L, sen = m.canopySenescent.r[b], can = g * m.canopyGreen.r[b] + (1 - g) * sen;
+  const t = expn(K_EXT[b] * L), g = s.laiG / L, sen = m.canopySenescent.r[b], can = g * m.canopyGreen.r[b] * canopyFactor(b, s.vig ?? 0, s.crop ?? 0) + (1 - g) * sen;
   return t * bg + (1 - t) * (can + (sen - can) * 0.22 * s.ear * g);
 }
 export type Idx = 'NDVI' | 'NBR' | 'NDMI' | 'NDWI' | 'BSI' | 'NDTI' | 'BRIGHT';
