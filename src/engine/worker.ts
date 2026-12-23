@@ -2,6 +2,7 @@
 import { World, type Cfg, dayOffsets, burnedFraction } from '../sim/world';
 import { buildTextures } from '../render/texdata';
 import { observe, acquisitions, SENSORS, sample, cloudParams, type SensorId, type Image } from '../observe/sensors';
+import { evalLatent, type Latent } from '../observe/latent';
 import { variantWorld, type VariantSpec } from '../challenge/compare';
 import { makeBank, planObs, obsOf, fireObs, inferEvents, trueShares, windowOf, fieldWin, type Bank, type Obs } from '../infer/bayes';
 import { makePair, evaluate, scoreMap, type Pair } from '../detect/methods';
@@ -16,6 +17,7 @@ const ship = (o: any): Transferable[] => { const t: Transferable[] = []; const g
 const H: { [K in keyof Req]: (q: Req[K][0], progress: (p: number, note?: string) => void) => Promise<Req[K][1]> | Req[K][1] } = {
   tex: q => buildTextures(world(q.cfg, q.variant), q.t, q.shadeField),
   img: q => { const w = world(q.cfg, q.variant), f = q.shadowField !== undefined ? w.layout.fields[q.shadowField].bbox : null; return observe(w, q.sensor, q.day, q.obs, q.bands, q.win, { clear: q.clear, ...(f ? { shadowAll: { x: f[0] - 12, y: f[1] - 9, w: f[2] - f[0] + 26, h: f[3] - f[1] + 15 } } : {}) }); },
+  wall: q => { const w = world(q.cfg, q.variant); let lt: Latent | null = null; return q.list.map(l => observe(w, l.sensor, l.day, q.obs, l.bands, undefined, { clear: l.clear, ...(q.hour !== undefined ? { hour: q.hour, lt: lt ??= evalLatent(w, l.day + q.hour / 24) } : {}) })); },
   async post(q, progress) {
     const year = windowOf(q.t); if (year === null) return null; const w = world(q.cfg, q.variant), s = w.sims[q.field], bk = JSON.stringify([q.cfg, year, q.variant?.rain]); let b = banks.get(bk); if (!b) { trim(banks, 1); banks.set(bk, b = makeBank(w, year)); }
     const list = q.list ?? planObs(q.obs, b.from, Math.min(b.to, Math.floor(q.t))), base = JSON.stringify([q.cfg, q.variant, q.field, q.obs.cloudMul, q.obs.noise, q.obs.geoloc, q.obs.dropout]), out: Obs[] = [];

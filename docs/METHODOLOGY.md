@@ -56,13 +56,27 @@ Endmember spectra (`materials.json`) are rounded, plausible values, not measurem
 
 ## 6. Radar (illustrative)
 
-A water-cloud form with soil, water-surface, stem double-bounce and residue terms, and gamma speckle. Parameters were set so that rice VH falls to about -21 dB at flooding and rises to about -15 dB at heading, the order of values in PMC11894211. It has no incidence-angle, orbit or row-direction effects.
+A water-cloud form with soil, water-surface, stem double-bounce and residue terms, and gamma speckle. Parameters were set so that rice VH falls to about -21 dB at flooding and rises to about -15 dB at heading, the order of values in PMC11894211. Trees and houses add geometry for a morning pass that looks west at about 38 degrees: they lean towards the radar, cast a radar shadow, and walls facing the radar return a double bounce. The strengths are assumed. There are no row-direction or orbit effects, and incidence angle does not vary.
 
 ## 7. Active fire (illustrative)
 
 A detection requires flaming at the overpass, enough flaming area for the footprint, and a view through cloud and smoke. Footprint grids shift from pass to pass. Only two early-afternoon passes per day are simulated; night passes are omitted. A detection reports the pixel centre and is not a burned area.
 
-## 8. Event inference
+Fire radiative power is the simulated rate of straw consumption divided by 0.368 kg per MJ (Wooster et al., 2005). The mid-infrared view mixes flames at 950 K with the background of each 375 m or 1 km cell at 3.74 micrometres and saturates at 367 K. The detection rule above does not use this temperature.
+
+## 8. One fire, every sensor (illustrative)
+
+`src/observe/heat.ts` describes a burning field at any moment, and the 3D view and all sensors read it. It follows the simulated calendar; it does not predict spread.
+
+- **Front**: the rank map of the burn gives the time at which the fire reaches each square metre. A cell flames for about two minutes and then smoulders with an e-folding time near half an hour.
+- **Heat**: radiated power is spread over the flaming cells as an emissive share of a 950 K surface. The resulting radiance is added to B11 and B12 as apparent reflectance, capped at 1.5. The visible glow is an assumed value for luminous soot.
+- **Smoke**: 8.3 g of PM2.5 per kg of straw (Kim Oanh et al., 2011), released in puffs along the front, carried by the daily wind with a slowly wandering direction, and widened with distance. Optical depth falls with wavelength to the power -1.8, so blue light sees most smoke and B12 almost none. The plume brightens dark ground, veils bright ground and casts a shadow. PM2.5 near the ground uses a Gaussian vertical profile with an assumed rise to about 40 m. Spread, rise and humid growth are assumptions; this is not a dispersion forecast.
+- **Temperature**: skin temperature is air temperature plus solar heating that falls with moisture and canopy, minus night cooling. Char warms most. Ground just burned starts about 150 K warmer and cools within hours. Pixels mix in radiance at 10.8 micrometres. The 60 m sensor uses the sampling, revisit and local time planned for TRISHNA, which has not been launched. There is no atmosphere and emissivity is one.
+- **Time of day**: images "at this moment" keep a mid-morning shadow direction, stay normally lit while the sun is well above the horizon, and go dark near sunset. Flames remain visible in the dark.
+
+Effects compare the same field with and without the fire: same weather, same later operations. Losses multiply simulated straw by published values per tonne (5.5 kg N, 1.2 kg S, 400 kg C, 1,460 kg CO2, 60 kg CO). Studies disagree on potassium and phosphorus, so these are not reported. PM2.5 factors in the literature range from about 5 to 17 g per kg.
+
+## 9. Event inference
 
 Particles are complete harvest-to-sowing histories from six equally likely pathway classes. Each runs through the same f. Optical images are summarised by the darkest and brightest fifth of the field's clear pixels, radar by the field mean. A robust Gaussian likelihood compares them. A second bank refines the harvest interval found by the first. Weights are tempered because forward-model errors repeat between images and because the particle set is finite.
 
@@ -90,11 +104,11 @@ Probabilities run high in the middle and upper bins. The prior gives burning hal
 
 A verdict is "burned" above 85%, "not burned" below 15%, and otherwise "not identifiable". The challenge grades answers against this posterior, so a correct guess without support is marked as unsupported.
 
-## 9. Detection methods
+## 10. Detection methods
 
 Thresholds and two small logistic classifiers (`npm run train`) trained on seeds 9001 to 9004. A pixel is truly burned when at least half of it burned between the two dates. Scores describe this simulator only.
 
-## 10. Known limitations
+## 11. Known limitations
 
 - Sentinel-2 noise and band registration are set from ESA's specified signal-to-noise ratios (142 to 174 in the 10 m bands) and registration limit (0.3 pixels, three standard deviations). The width of the point-spread function, 1.35 pixels, is an assumption. The comparison with a real scene (`scripts/quality/satellite.py`) uses farmland on the Austrian-German border, not Punjab.
 - No radiative transfer, topography, BRDF or adjacency effects.

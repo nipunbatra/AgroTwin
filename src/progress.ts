@@ -6,7 +6,7 @@ import { h } from './ui/dom';
 
 type Stat = Record<string, number>;
 interface Entry { version: string; image: Stat; views: Record<string, Stat>; satellite: Stat; geometry: Stat; download: number; tests: { passed: number; of: number }; speed?: Record<string, number>; inference?: { right: number; wrong: number; open: number } }
-const q = quality as unknown as { versions: Entry[]; views: [string, string][]; satellites: [string, string][]; photographs: Record<string, number[]> & { n: number }; sentinel: Record<string, number[]> & { n: number } };
+const q = quality as unknown as { versions: Entry[]; views: [string, string][]; satellites: [string, string][]; sheet?: { version: string; field: number; stages: [string, string][]; rows: [string, string, string, string][] }; photographs: Record<string, number[]> & { n: number }; sentinel: Record<string, number[]> & { n: number } };
 const V = q.versions, now = V[V.length - 1], first = V[0], all = [...q.views, ...q.satellites], page = document.getElementById('page')!, src = (v: string, k: string) => `./quality/${v}/${k}.webp`, short = (v: string) => v.replace(/\.0$/, '');
 const closed = (e: Entry, k: 'image' | 'satellite') => Math.max(0, Math.min(1, (first[k].distance - e[k].distance) / (first[k].distance - 1)));
 
@@ -53,6 +53,7 @@ page.append(
   h('p', null, `Each version is measured on the same views. The scales run from version ${short(first.version)} to a typical real image. Select a version to see it below.`),
   h('div', { class: 'scales' }, scale('image', `Ground and drone views, compared with ${q.photographs.n} photographs`, 'Typical photograph'), scale('satellite', 'Synthetic Sentinel-2, compared with a real scene', 'Typical real patch')),
   h('h2', null, 'The same view in every version'), tabs, shot, h('div', { class: 'vb' }, pick('Left', () => left, v => { left = v; }), pick('Right', () => right, v => { right = v; })), strip,
+  ...(q.sheet ? [h('h2', null, 'One fire in every sensor'), h('p', null, `Field ${q.sheet.field} from standing crop to tillage in version ${short(q.sheet.version)}. Each column is one moment, seen by all sensors at once without cloud. Real satellites pass at fixed hours and would catch few of these. All images are synthetic. `, h('a', { href: './#fire' }, 'Open this in the application'), '.'), h('div', { class: 'wide' }, h('div', { class: 'stages' }, h('span'), h('div', { class: 'cols', style: `grid-template-columns:repeat(${q.sheet.stages.length},1fr)` }, q.sheet.stages.map(s => h('div', null, h('b', null, s[0]), h('small', null, s[1])))), ...q.sheet.rows.flatMap(r => [h('div', { class: 'lab' }, h('b', null, r[1]), h('small', null, r[2]), h('small', null, r[3])), h('img', { src: src(q.sheet!.version, 'stage-' + r[0]), alt: `${r[1]}, ${r[2]}: ${q.sheet!.stages.map(s => s[0]).join(', ')}`, loading: 'lazy' })])))] : []),
   h('h2', null, 'Measurements'), h('div', { class: 'wide' }, table),
   h('h2', null, 'Which views need the most work'), h('p', null, 'Each dot is one version of one view. The shaded band holds nine in ten photographs.'), h('div', { class: 'key' }, V.map((v, i) => h('span', null, h('i', { style: `background:${tone(i)}` }), short(v.version))), h('span', null, h('i', { class: 'bd' }), 'Photographs')), holder,
   h('h2', null, 'What the numbers can and cannot say'),

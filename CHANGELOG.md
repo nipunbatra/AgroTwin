@@ -2,6 +2,34 @@
 
 Newest version first. Every version has an entry here and a set of measurements in `src/data/quality.json`. Both are shown at <https://nipunbatra.github.io/AgroTwin/progress.html>.
 
+## 0.4.0 (2026-12-23)
+
+Fire from stubble to sown field, in the 3D view and in every sensor.
+
+### Added
+- Fire section: seven stages of one field, twelve views at once, a sheet of all stages and all sensors, and the same field with and without the fire. Fields that were never burned can show a hypothetical fire on their stubble.
+- One description of the fire for the 3D view and all sensors: flames, smouldering, radiated heat, smoke and warm ground.
+- Smoke plumes with shadows in 1 m, 3 m and Sentinel-2 images. Flames glow in the shortwave infrared, which sees through the smoke.
+- Thermal images at 60 m, with the sampling planned for TRISHNA, and at 2 m from the air. Mid-infrared temperature and radiative power for VIIRS and MODIS.
+- Modelled PM2.5 near the ground, straw burned, carbon, nitrogen and sulphur lost, and which sensors can still see the scar after one day and two weeks.
+- Radar geometry: bright walls, leaning trees and radar shadow. A change composite of two radar passes.
+- All sensors side by side in the Twin section, at this moment or as last recorded.
+- Surface temperature in the dataset export, and radiative power in its active-fire table.
+
+### Changed
+- The flame front is a continuous line that follows the burned edge, with embers behind it at dusk. In earlier versions flames were scattered and the black ground lagged by up to half an hour.
+- Smoke is denser near the front and drifts over neighbouring fields.
+- Loose straw is finer. The application opens on a date when Sentinel-2 shows the scar.
+
+### Fixed
+- Very short stubble looked like logs lying on the ground.
+
+### Known faults
+- Smoke spread, flame temperature, surface temperature and radar strengths are plausible, not measured. No real image of a burning field has been compared yet.
+- Shadows in images at other times of day keep their mid-morning direction.
+- Sparse young crops look like separate tufts from a low drone.
+- Eye-level views of crops are unchanged.
+
 ## 0.3.0 (2026-12-23)
 
 Structure inside and between fields, shared by the 3D view and every satellite image.

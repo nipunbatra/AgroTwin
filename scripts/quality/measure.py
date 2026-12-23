@@ -73,6 +73,22 @@ SCENE = """() => {
 IMAGE = """async ([sensor, day]) => { const a = agrotwin, im = await a.ea.ask('img', { cfg: a.cfg, sensor, day, obs: a.obs, bands: ['B2', 'B3', 'B4', 'B8'], clear: true }, 'q'); return { w: im.bands.B4.w, h: im.bands.B4.h, d: ['B2', 'B3', 'B4', 'B8'].map((b) => Array.from(im.bands[b].d)) }; }"""
 
 
+# Displayed only: one field from standing crop to tillage, from the air and in every sensor.
+SHEET = """async () => { const a = agrotwin; a.setMode('fire'); const r = await a.panels.fire.export(240); window.cam = [a.v.target.x, a.v.target.z, a.v.dist, a.v.el, a.v.az]; return r; }"""
+
+
+def sheet(pg, folder):
+    png = lambda u: cv2.imdecode(np.frombuffer(base64.b64decode(u.split(',')[1]), np.uint8), 1)
+    r = pg.evaluate(SHEET); air = []
+    for s in r['stages']:
+        pg.evaluate('(t) => agrotwin.setT(t, true)', s['t']); pg.wait_for_timeout(300); pg.wait_for_function('!agrotwin.e3.busy'); pg.wait_for_timeout(200)
+        img = png(pg.evaluate(SHOOT, 'drone(...cam)')['url']); h, w = img.shape[:2]; air.append(cv2.resize(img[:, (w - h) // 2:(w + h) // 2], (240, 240), interpolation=cv2.INTER_AREA))
+    rows = [('drone', 'From the air', '3D view', 'Flames, smoke and the ground', air)] + [(k['id'], k['title'], k['res'], k['see'], [png(u) for u in c]) for k, c in zip(r['rows'], r['cells'])]
+    for i, _, _, _, c in rows: cv2.imwrite(str(folder / f'stage-{i}.webp'), np.hstack([np.pad(x, ((0, 0), (0, 0 if j == len(c) - 1 else 6), (0, 0)), constant_values=255) for j, x in enumerate(c)]), [cv2.IMWRITE_WEBP_QUALITY, 80])
+    print('  Fire sheet', flush=True)
+    return {'field': r['field'], 'stages': [[s['label'], s['when']] for s in r['stages']], 'rows': [list(x[:4]) for x in rows]}
+
+
 def fingerprint(root):
     """Hash of the code that decides what is drawn and simulated. tests/release.test.ts computes the same."""
     h = hashlib.sha256()
@@ -97,8 +113,8 @@ def display(cube, px):
     return cv2.resize(img, (px, px * 2 // 3), interpolation=cv2.INTER_NEAREST if img.shape[1] < px else cv2.INTER_AREA)
 
 
-def render(dist, only, sats=True):
-    out, cubes, flat = [], [], []
+def render(dist, only, sats=True, folder=None):
+    out, cubes, flat, stages = [], [], [], None
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         pg = b.new_page(viewport={'width': 900, 'height': 700}, reduced_motion='reduce'); pg.set_default_timeout(300000)
@@ -117,9 +133,10 @@ def render(dist, only, sats=True):
             get = lambda s, d: (lambda r: np.array(r['d'], np.float32).reshape(4, r['h'], r['w']))(pg.evaluate(IMAGE, [s, d]))
             for name, title, s, d in SATS: flat.append((name, title, display(get(s, d), 1080)))
             cubes = [get('s2', d) for d in S2_DAYS]
+        if folder and pg.evaluate('() => !!(agrotwin.panels.fire && agrotwin.panels.fire.export)'): stages = sheet(pg, folder)
         b.close()
     if errors: raise SystemExit('Page errors: ' + '; '.join(errors))
-    return out, scene, flat, cubes
+    return out, scene, flat, cubes, stages
 
 
 def main():
@@ -133,7 +150,7 @@ def main():
     photos, scenes = Photographs(ref['vectors'].astype(float)), Photographs(real['vectors'].astype(float))
     names, snames = [[str(n) for n in r['names']] for r in (ref, real)]
     folder = pathlib.Path(a.out) if a.trial else SHOTS / a.version; folder.mkdir(parents=True, exist_ok=True)
-    shots, scene, flat, cubes = render(pathlib.Path(a.dist), only, not only or 's2' in only)
+    shots, scene, flat, cubes, stages = render(pathlib.Path(a.dist), only, not only or 's2' in only, folder if not only or 'sheet' in only else None)
     views = {}
     save = lambda n, img: cv2.imwrite(str(folder / f'{n}.webp'), img, [cv2.IMWRITE_WEBP_QUALITY, 82])
     for name, title, img, info in shots:
@@ -161,6 +178,7 @@ def main():
     q = lambda x: [round(float(np.percentile(x, p)), 2) for p in (5, 50, 95)]
     for key, model, r, nm in (('photographs', photos, ref, names), ('sentinel', scenes, real, snames)):
         hist[key] = {'n': len(r['vectors']), 'distance': q(model.distance(r['vectors'].astype(float))), **{k: q(r['readable'][:, i]) for i, k in enumerate(nm)}}
+    if stages: hist['sheet'] = {'version': a.version, **stages}
     hist['views'] = [[n, t] for n, t, *_ in VIEWS]; hist['satellites'] = [[n, t] for n, t, *_ in SATS]
     old = {e['version']: e for e in hist.get('versions', [])}
     if 'speed' in old.get(a.version, {}): entry['speed'] = old[a.version]['speed']

@@ -11,3 +11,4 @@
 .rel{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 28px;border-top:1px solid var(--ink);padding:16px 0 24px;margin-top:16px}.rel>div>h3:first-child{margin-top:0}.rel>div:first-child h3{font-size:26px;letter-spacing:-.02em}.rel time{color:var(--mut);font-size:14px}
 @media(max-width:640px){.prog .top{gap:0 14px;padding-inline:16px}.prog .tabs{gap:14px}.vb .seg button{padding:8px 13px}.rel{grid-template-columns:minmax(0,1fr);gap:8px}.sc .goal div{font-size:0}.sc .goal div::after{content:"Real";font-size:14px}.prog h2{font-size:25px}}
 html:has(.prog){overflow-x:clip}
+.stages{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 14px;align-items:center;min-width:900px}.stages img{width:100%;display:block}.stages small{display:block;color:var(--mut);font-size:13px;line-height:1.3}.stages .cols{display:grid;gap:6px;align-items:end}.stages .lab{line-height:1.3}

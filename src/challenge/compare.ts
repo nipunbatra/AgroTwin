@@ -47,11 +47,14 @@ export function counterfactual(w: World, id: number, year: number, ops: Rel[], k
   for (const o of ops) { const e = mkEv(h + o.at, o.op, r, { hi: o.cov ?? 1, ...(o.pattern ? { pattern: o.pattern } : {}), salt: o.salt ?? 1234 + o.op.length }); if (o.op === 'burn') { e.h0 = 14.2; e.dur = 1.4; } if (o.crop) { e.crop = o.crop; e.cropDur = 150; } evs.push(e); }
   const plan: Plan = { ...base.plan, events: evs }, sim = simulateField(base.field, plan, w.layout, w.weather, Math.min(NDAYS, h + 120)); void k; return { sim, harvest: h };
 }
-export interface VariantSpec { field: number; year: number; ops: Rel[]; rain?: { day: number; mm: number }; knobs?: Knobs }
+/** Change to the recorded calendar of one field: remove its fire on a day, or add one. Everything else stays. */
+export interface Edit { drop?: number; add?: { day: number; h0: number; dur: number; hi: number; salt: number } }
+export interface VariantSpec { field: number; year: number; ops: Rel[]; edit?: Edit; rain?: { day: number; mm: number }; knobs?: Knobs }
 const cache = new Map<string, World>();
 /** World identical to `w` except for one field's operations and, optionally, one extra rain day. */
 export function variantWorld(w: World, v: VariantSpec): World {
   const key = JSON.stringify([w.cfg, v]), hit = cache.get(key); if (hit) return hit; let b = w;
+  if (v.edit) { const { drop, add } = v.edit; if (drop === undefined && !add) return w; const s = w.sims[v.field], evs = s.plan.events.filter(e => !(e.op === 'burn' && e.day === drop)); if (add) { const e = mkEv(add.day, 'burn', new RNG(add.salt), { hi: add.hi, pattern: 'front', salt: add.salt }); e.h0 = add.h0; e.dur = add.dur; evs.push(e); evs.sort((p, q) => p.day - q.day); } const o = w.withField(v.field, simulateField(s.field, { ...s.plan, events: evs }, w.layout, w.weather)); if (cache.size > 14) cache.delete(cache.keys().next().value!); cache.set(key, o); return o; }
   if (v.rain) { b = Object.create(World.prototype); Object.assign(b, w); b.weather = { ...w.weather, rain: w.weather.rain.slice() }; b.weather.rain[v.rain.day] += v.rain.mm; const cut = v.rain.day + 14; b.sims = w.sims.map(s => simulateField(s.field, s.plan, w.layout, b.weather, Math.min(NDAYS, cut + 60))); }
   const k = v.knobs ?? KNOBS, c = counterfactual(b, v.field, v.year, v.ops, k), o = b.withField(v.field, c.sim);
   if (k.density !== 1 || k.moisture !== 1 || k.windrow !== 0.9) { // spatial heterogeneity controls act on the persistent noise fields of this field only

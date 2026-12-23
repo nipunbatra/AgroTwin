@@ -6,10 +6,11 @@ import { N, World } from '../sim/world';
 import { BANDS, BI, type Band } from '../spectral/materials';
 import { evalLatent, bandRaster, FULL, type Latent, type Win } from './latent';
 import { sigma0 } from './sar';
+import { firesAt, heatRaster, smokeAt, sunlight, fireOnReflectance, skinRaster, radiance, brightness, FIRE, SWIR_SATURATION } from './heat';
 
-export interface SensorCfg { label: string; short: string; kind: 'optical' | 'sar' | 'fire'; gsd: number; bands: Record<string, number>; psfFactor: number; noiseAdd: number; noiseMul: number; geoloc: number; interval: number; offset: number; hour: number; status: string; enl?: number; ref: string[] }
+export interface SensorCfg { label: string; short: string; kind: 'optical' | 'sar' | 'thermal' | 'fire'; gsd: number; bands: Record<string, number>; psfFactor: number; noiseAdd: number; noiseMul: number; geoloc: number; interval: number; offset: number; hour: number; status: string; enl?: number; ref: string[] }
 export const SENSORS = Object.fromEntries(Object.entries(cfg).filter(([k]) => k[0] !== '_')) as unknown as Record<SensorId, SensorCfg>;
-export type SensorId = 'vhr' | 'planet' | 's2' | 's1' | 'viirs' | 'modis';
+export type SensorId = 'vhr' | 'planet' | 's2' | 's1' | 'tir' | 'air' | 'viirs' | 'modis';
 export interface ObsScenario { label: string; text: string; cloud: number; interval: Record<SensorId, number> }
 export const OBS_SCENARIOS = Object.fromEntries(Object.entries(obs).filter(([k]) => k[0] !== '_')) as unknown as Record<string, ObsScenario>;
 export interface ObsOpts { cloudMul: number; noise: number; geoloc: number; interval: Record<SensorId, number>; dropout: number }
@@ -44,36 +45,40 @@ const hazeInvert = (r: number, b: Band, h: number) => (r - PATH[b][1] * h) / (1 
 
 const GAUSS = (() => { const r = new RNG(4242), a = new Float32Array(65536); for (let i = 0; i < a.length; i++) a[i] = r.normal(); return a; })();
 /** Observation model x_t = h_s(z_t) + e_t for one acquisition. */
-export function observe(w: World, id: SensorId, day: number, o: ObsOpts, only?: string[], win: Win = FULL, extra?: { shadowAll?: Win; clear?: boolean }): Image {
-  const s = SENSORS[id], p = cloudParams(w, id, day, o), t = day + s.hour / 24, r = new RNG(hash(w.cfg.seed, 88, day, id.charCodeAt(0), id.charCodeAt(1))), lt = evalLatent(w, t, win);
+export function observe(w: World, id: SensorId, day: number, o: ObsOpts, only?: string[], win: Win = FULL, extra?: { shadowAll?: Win; clear?: boolean; /** Hour of day for a hypothetical image at another moment. */ hour?: number; /** Latent surface already evaluated for that moment. */ lt?: Latent }): Image {
+  const s = SENSORS[id], p = cloudParams(w, id, day, o), t = day + (extra?.hour ?? s.hour) / 24, r = new RNG(hash(w.cfg.seed, 88, day, id.charCodeAt(0), id.charCodeAt(1))), lt = extra?.lt ?? evalLatent(w, t, win), fires = firesAt(w, t), heat = heatRaster(w, t, win, fires), smoke = fires.length && s.kind === 'optical' ? smokeAt(w, t) : null;
   if (extra?.clear) { p.cover = 0; p.missing = false; }
   const names = (only ?? Object.keys(s.bands)).filter(b => s.bands[b]), g = s.gsd, cw = Math.ceil(win.w / g), ch = Math.ceil(win.h / g);
   const cloud = new Float32Array(cw * ch), shadow = new Float32Array(cw * ch), mask = new Uint8Array(cw * ch); let clear = 0;
   const f0 = p.cover === 0 && !extra?.shadowAll;
   const st = g < 3 ? 8 : 1, sw = Math.ceil(cw / st) + 1, coarse = st > 1 && !f0 ? [0, 1].map(j => { const a = new Float32Array(sw * (Math.ceil(ch / st) + 1)); for (let i = 0; i < a.length; i++) { const X = win.x + (i % sw) * st * g, Y = win.y + ((i / sw) | 0) * st * g; a[i] = j ? cloudAt(X + p.sx, Y + p.sy, p) : cloudAt(X, Y, p); } return a; }) : null;
   const cl = (j: number, x: number, y: number, X: number, Y: number) => { if (!coarse) return j ? cloudAt(X + p.sx, Y + p.sy, p) : cloudAt(X, Y, p); const a = coarse[j], u = x / st, v = y / st, i = (v | 0) * sw + (u | 0), fu = u - (u | 0), fv = v - (v | 0); return (a[i] * (1 - fu) + a[i + 1] * fu) * (1 - fv) + (a[i + sw] * (1 - fu) + a[i + sw + 1] * fu) * fv; };
-  if (s.kind === 'optical' && f0) clear = cw * ch;
-  else if (s.kind === 'optical') for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+  const passive = s.kind === 'optical' || s.kind === 'thermal'; if (passive && f0) clear = cw * ch;
+  else if (passive) for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
     const X = win.x + (x + 0.5) * g, Y = win.y + (y + 0.5) * g, k = y * cw + x, c = cl(0, x, y, X, Y); cloud[k] = c; let q = cl(1, x, y, X, Y) * 0.9;
     const a = extra?.shadowAll; if (a && X >= a.x && X < a.x + a.w && Y >= a.y && Y < a.y + a.h) q = 0.95; shadow[k] = q;
     // The delivered quality mask catches bright cloud well and shadow poorly (cf. Walker et al.).
     mask[k] = c > 0.35 ? 1 : q > 0.8 && !a && fbm(X / 60, Y / 60, p.seed + 9, 2) > 0.52 ? 2 : 0; if (!mask[k]) clear++;
   } else clear = cw * ch;
-  const gx = r.normal(0, s.geoloc * o.geoloc), gy = r.normal(0, s.geoloc * o.geoloc), h = w.weather.haze[day], hEst = Math.max(0, h * r.range(0.65, 1.05)), bands: Image['bands'] = {};
+  const lit = extra?.hour === undefined ? 1 : sunlight(extra.hour), gx = r.normal(0, s.geoloc * o.geoloc), gy = r.normal(0, s.geoloc * o.geoloc), h = w.weather.haze[day], hEst = Math.max(0, h * r.range(0.65, 1.05)), bands: Image['bands'] = {};
   if (s.kind === 'sar') {
-    for (const b of names) { const a = aggregate(sigma0(lt, b as 'VV' | 'VH'), win.w, win.h, g, g * s.psfFactor, gx, gy), L = s.enl!; for (let i = 0; i < a.d.length; i++) a.d[i] = 10 * Math.log10(Math.max(1e-5, a.d[i] * (o.noise > 0 ? 1 + (r.gamma(L) / L - 1) * Math.min(1, o.noise) : 1))); bands[b] = { gsd: g, ...a }; }
+    for (const b of names) { const a = aggregate(sigma0(lt, b as 'VV' | 'VH', w.layout), win.w, win.h, g, g * s.psfFactor, gx, gy), L = s.enl!; for (let i = 0; i < a.d.length; i++) a.d[i] = 10 * Math.log10(Math.max(1e-5, a.d[i] * (o.noise > 0 ? 1 + (r.gamma(L) / L - 1) * Math.min(1, o.noise) : 1))); bands[b] = { gsd: g, ...a }; }
+  } else if (s.kind === 'thermal') {
+    // Mixing happens in radiance, so a flame that fills one part in a hundred of a pixel still warms it by many degrees.
+    const T = skinRaster(w, lt, t, heat), L = new Float32Array(T.length), hot = radiance(10.8, FIRE.T); for (let i = 0; i < L.length; i++) L[i] = radiance(10.8, T[i] + 273.15); if (heat) for (let i = 0; i < L.length; i++) if (heat.em[i] > 0) L[i] += heat.em[i] * hot;
+    const a = aggregate(L, win.w, win.h, g, g * s.psfFactor, gx, gy); for (let i = 0; i < a.d.length; i++) { const c = cloud[i] ?? 0; a.d[i] = Math.min(376, (brightness(10.8, a.d[i]) - 273.15 - 5 * (shadow[i] ?? 0)) * (1 - c) + 2 * c + r.normal(0, s.noiseAdd * o.noise)); } bands.T = { gsd: g, ...a };
   } else for (const b of names as Band[]) {
-    const gb = s.bands[b], a = aggregate(bandRaster(w, lt, BI[b]), win.w, win.h, gb, gb * s.psfFactor, gx + r.normal(0, 0.1 * gb) * Math.min(1, o.geoloc), gy + r.normal(0, 0.1 * gb) * Math.min(1, o.geoloc)), gain = 1 + r.normal(0, s.noiseMul * 0.6 * o.noise), ra = gb / g; let gi = r.int(0, 65535); const nm = s.noiseMul * 0.5 * o.noise, na = s.noiseAdd * o.noise;
+    const gb = s.bands[b], src = bandRaster(w, lt, BI[b]), a = (fireOnReflectance(src, b, win, heat, smoke, 1 / lit), aggregate(src, win.w, win.h, gb, gb * s.psfFactor, gx + r.normal(0, 0.1 * gb) * Math.min(1, o.geoloc), gy + r.normal(0, 0.1 * gb) * Math.min(1, o.geoloc))), gain = 1 + r.normal(0, s.noiseMul * 0.6 * o.noise), ra = gb / g; let gi = r.int(0, 65535); const nm = s.noiseMul * 0.5 * o.noise, na = s.noiseAdd * o.noise;
     for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) {
       const i = y * a.w + x; let c = 0, q = 0, n = 0; if (!f0) for (let yy = 0; yy < ra; yy++) for (let xx = 0; xx < ra; xx++) { const X = x * ra + xx, Y = y * ra + yy; if (X < cw && Y < ch) { c += cloud[Y * cw + X]; q += shadow[Y * cw + X]; n++; } } if (n) { c /= n; q /= n; }
-      let v = a.d[i] * (1 - q * (1 - SHADOW_T[b])); v = hazeApply(v, b, h); v = v * (1 - c) + CLOUD_R[b] * c; v = v * gain * (1 + nm * GAUSS[gi++ & 65535]) + na * GAUSS[(gi * 7 + 31) & 65535]; a.d[i] = Math.max(0.001, hazeInvert(v, b, hEst));
+      let v = a.d[i] * (1 - q * (1 - SHADOW_T[b])); v = hazeApply(v, b, h); v = v * (1 - c) + CLOUD_R[b] * c; v = v * gain * (1 + nm * GAUSS[gi++ & 65535]) + na * GAUSS[(gi * 7 + 31) & 65535]; a.d[i] = Math.min(SWIR_SATURATION, Math.max(0.001, lit * hazeInvert(v, b, hEst)));
     }
     bands[b] = { gsd: gb, ...a };
   }
-  return { sensor: id, day, win, w: cw, h: ch, bands, cloud, shadow, mask, missing: s.kind === 'optical' && p.missing, clear: clear / (cw * ch) };
+  return { sensor: id, day, win, w: cw, h: ch, bands, cloud, shadow, mask, missing: passive && p.missing, clear: clear / (cw * ch) };
 }
 /** Cheap availability check for a field centre, without rendering an image. */
-export function isClearAt(w: World, id: SensorId, day: number, o: ObsOpts, x: number, y: number): { clear: boolean; missing: boolean; shadow: boolean } { if (SENSORS[id].kind !== 'optical') return { clear: true, missing: false, shadow: false }; const p = cloudParams(w, id, day, o); return { missing: p.missing, clear: !p.missing && cloudAt(x, y, p) < 0.35, shadow: cloudAt(x + p.sx, y + p.sy, p) > 0.5 }; }
+export function isClearAt(w: World, id: SensorId, day: number, o: ObsOpts, x: number, y: number): { clear: boolean; missing: boolean; shadow: boolean } { if (SENSORS[id].kind !== 'optical' && SENSORS[id].kind !== 'thermal') return { clear: true, missing: false, shadow: false }; const p = cloudParams(w, id, day, o); return { missing: p.missing, clear: !p.missing && cloudAt(x, y, p) < 0.35, shadow: cloudAt(x + p.sx, y + p.sy, p) > 0.5 }; }
 /** Sample a band at world coordinates by nearest native pixel: coarser bands are never interpolated into new detail. */
 export function sample(im: Image, b: string, x: number, y: number): number { const q = im.bands[b]; if (!q) return NaN; const X = Math.max(0, Math.min(q.w - 1, Math.floor((x - im.win.x) / q.gsd))), Y = Math.max(0, Math.min(q.h - 1, Math.floor((y - im.win.y) / q.gsd))); return q.d[Y * q.w + X]; }
 export { N, BANDS };

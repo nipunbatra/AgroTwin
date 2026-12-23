@@ -12,6 +12,8 @@ export interface ExportReq { scenes: number; seed: number; region: string; scena
 export interface Req {
   tex: [Ctx & { t: number; shadeField?: number }, TexData];
   img: [Ctx & { sensor: SensorId; day: number; obs: ObsOpts; bands?: string[]; win?: Win; shadowField?: number; clear?: boolean }, Image];
+  /** Several sensors at one moment (hour given) or on their own dates. Images at one moment share one evaluation of the surface. */
+  wall: [Ctx & { obs: ObsOpts; hour?: number; list: { sensor: SensorId; day: number; bands: string[]; clear?: boolean }[] }, Image[]];
   post: [Ctx & { field: number; t: number; obs: ObsOpts; list?: { sensor: SensorId; day: number; shadow?: boolean; clear?: boolean }[] }, { post: Post; obs: Obs[]; truth: number[]; year: number } | null];
   series: [Ctx & { x: number; y: number; obs: ObsOpts; a: number; b: number; sensor: 's2' | 's1' }, SeriesPoint[]];
   detect: [Ctx & DetectReq, Eval];

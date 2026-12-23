@@ -30,7 +30,8 @@ The site is served from the `gh-pages` branch, which holds the output of `npm ru
 
 | Section | Purpose |
 |---|---|
-| Twin | 3D landscape (ground, drone, overhead, soil section), six simulated sensors, and event inference with an explicit "not identifiable" verdict |
+| Twin | 3D landscape (ground, drone, overhead, soil section), seven simulated sensors, singly or side by side, and event inference with an explicit "not identifiable" verdict |
+| Fire | One field from stubble to flames, smouldering, scar and tillage, seen by twelve views at once: visible, near and shortwave infrared, radar, thermal, mid infrared, smoke and the hidden truth. Effects on air, soil and every signal, with and without the fire |
 | Compare | Twelve counterfactual pairs: same field, weather and history, different operations |
 | Signatures | Spectra and time series for any pixel, truth beside observation |
 | Detection | Nine methods with thresholds, error maps, causes of false alarms, and sweeps over resolution and revisit |
@@ -38,6 +39,8 @@ The site is served from the `gh-pages` branch, which holds the output of `npm ru
 | Lessons | Four short guided tours |
 | Dataset | Seeded export: GeoTIFF, PNG, GeoJSON, CSV and JSON, split by scene |
 | Methods | Assumptions, parameters, limits and sources |
+
+![Fire in every sensor](docs/img/fire.png)
 
 ![Comparison laboratory](docs/img/compare.png)
 

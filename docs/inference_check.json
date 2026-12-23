@@ -13,10 +13,10 @@
   {
    "scenario": "all",
    "fields": 60,
-   "correct": 39,
+   "correct": 37,
    "wrong": 2,
-   "notIdentifiable": 19,
-   "brier": 0.071
+   "notIdentifiable": 21,
+   "brier": 0.073
   },
   {
    "scenario": "mixed",
@@ -32,7 +32,7 @@
    "correct": 18,
    "wrong": 0,
    "notIdentifiable": 42,
-   "brier": 0.185
+   "brier": 0.184
   },
   {
    "scenario": "cloudy",
@@ -54,27 +54,27 @@
  "reliability": [
   {
    "bin": "0-20%",
-   "n": 95,
-   "meanPredicted": 0.06,
+   "n": 93,
+   "meanPredicted": 0.05,
    "observedBurned": 0.01
   },
   {
    "bin": "20-40%",
-   "n": 51,
+   "n": 53,
    "meanPredicted": 0.31,
    "observedBurned": 0.04
   },
   {
    "bin": "40-60%",
-   "n": 76,
+   "n": 78,
    "meanPredicted": 0.5,
    "observedBurned": 0.22
   },
   {
    "bin": "60-80%",
-   "n": 44,
+   "n": 42,
    "meanPredicted": 0.7,
-   "observedBurned": 0.32
+   "observedBurned": 0.33
   },
   {
    "bin": "80-100%",

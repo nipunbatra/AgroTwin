@@ -1,9 +1,9 @@
 {
   "_doc": "Observation scenarios. interval in days per sensor; 0 = unavailable. cloud multiplies the weather-driven cloud probability.",
-  "all":      { "label": "Nominal multi-sensor", "text": "Each sensor at its nominal revisit.", "cloud": 1.0, "interval": { "vhr": 90, "planet": 1, "s2": 5, "s1": 12, "viirs": 1, "modis": 1 } },
-  "daily":    { "label": "1. Daily high resolution", "text": "An idealised archive: 1 m imagery every day.", "cloud": 1.0, "interval": { "vhr": 1, "planet": 0, "s2": 0, "s1": 0, "viirs": 0, "modis": 0 } },
-  "sparse":   { "label": "2. High resolution, once in three months", "text": "Fine detail, but nearly every event falls between images.", "cloud": 1.0, "interval": { "vhr": 90, "planet": 0, "s2": 0, "s1": 0, "viirs": 0, "modis": 0 } },
-  "mixed":    { "label": "3. Frequent 3 m with occasional 1 m", "text": "Dense medium-resolution series anchored by rare fine images.", "cloud": 1.0, "interval": { "vhr": 60, "planet": 2, "s2": 0, "s1": 0, "viirs": 0, "modis": 0 } },
-  "cloudy":   { "label": "4. Sentinel-2 under heavy cloud", "text": "Nominal five-day revisit, but most scenes are obscured.", "cloud": 3.0, "interval": { "vhr": 0, "planet": 0, "s2": 5, "s1": 0, "viirs": 0, "modis": 0 } },
-  "fusion":   { "label": "5. Optical, radar and active fire", "text": "Complementary physics: reflectance, backscatter and thermal anomalies.", "cloud": 1.0, "interval": { "vhr": 0, "planet": 0, "s2": 5, "s1": 6, "viirs": 1, "modis": 1 } }
+  "all":      { "label": "Nominal multi-sensor", "text": "Each sensor at its nominal revisit.", "cloud": 1.0, "interval": { "vhr": 90, "planet": 1, "s2": 5, "s1": 12, "viirs": 1, "tir": 3, "air": 0, "modis": 1 } },
+  "daily":    { "label": "1. Daily high resolution", "text": "An idealised archive: 1 m imagery every day.", "cloud": 1.0, "interval": { "vhr": 1, "planet": 0, "s2": 0, "s1": 0, "viirs": 0, "tir": 0, "air": 0, "modis": 0 } },
+  "sparse":   { "label": "2. High resolution, once in three months", "text": "Fine detail, but nearly every event falls between images.", "cloud": 1.0, "interval": { "vhr": 90, "planet": 0, "s2": 0, "s1": 0, "viirs": 0, "tir": 0, "air": 0, "modis": 0 } },
+  "mixed":    { "label": "3. Frequent 3 m with occasional 1 m", "text": "Dense medium-resolution series anchored by rare fine images.", "cloud": 1.0, "interval": { "vhr": 60, "planet": 2, "s2": 0, "s1": 0, "viirs": 0, "tir": 0, "air": 0, "modis": 0 } },
+  "cloudy":   { "label": "4. Sentinel-2 under heavy cloud", "text": "Nominal five-day revisit, but most scenes are obscured.", "cloud": 3.0, "interval": { "vhr": 0, "planet": 0, "s2": 5, "s1": 0, "viirs": 0, "tir": 0, "air": 0, "modis": 0 } },
+  "fusion":   { "label": "5. Optical, radar, thermal and active fire", "text": "Complementary physics: reflectance, backscatter, temperature and fire.", "cloud": 1.0, "interval": { "vhr": 0, "planet": 0, "s2": 5, "s1": 6, "viirs": 1, "tir": 3, "air": 0, "modis": 1 } }
 }
