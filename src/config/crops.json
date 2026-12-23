@@ -1,0 +1,25 @@
+{
+  "_doc": "Crop parameters. duration = days from sowing/transplanting to harvest maturity. Stage entries are [name, start as fraction of duration]. detail: 'detailed' = parameterised from Punjab sources; 'schematic' = plausible shape, needs regional calibration.",
+  "crops": {
+    "rice":      { "id": 1, "label": "Rice", "detail": "detailed", "laiMax": 5.6, "height": 0.95, "row": 0.20, "rootMax": 30, "straw": 6.0, "flooded": true,
+      "cultivars": { "PR 126": 93, "PR 121": 110, "Pusa 44": 130, "Pusa Basmati 1121": 112 },
+      "stages": [["Establishment",0],["Tillering",0.13],["Stem elongation",0.40],["Booting and heading",0.58],["Flowering",0.67],["Grain filling",0.73],["Ripening",0.88],["Harvest mature",1.0]],
+      "ref": ["nitVarieties","pauKharif","tribunePau2022"] },
+    "wheat":     { "id": 2, "label": "Wheat", "detail": "detailed", "laiMax": 4.8, "height": 0.95, "row": 0.225, "rootMax": 110, "straw": 5.5, "flooded": false,
+      "cultivars": { "PBW 725": 154, "HD 3086": 146, "DBW 222": 152 },
+      "stages": [["Germination",0],["Seedling emergence",0.035],["Crown root initiation",0.13],["Tillering",0.18],["Stem elongation",0.40],["Booting and heading",0.60],["Flowering",0.67],["Grain filling",0.72],["Ripening",0.90],["Harvest mature",1.0]],
+      "ref": ["pauRabi","ijas2020"] },
+    "maize":     { "id": 3, "label": "Maize", "detail": "schematic", "laiMax": 4.2, "height": 2.2, "row": 0.60, "rootMax": 90, "straw": 7, "flooded": false, "cultivars": { "Hybrid": 95 },
+      "stages": [["Emergence",0],["Vegetative",0.08],["Tasselling",0.5],["Grain filling",0.62],["Senescence",0.85],["Harvest mature",1.0]], "ref": [] },
+    "cotton":    { "id": 4, "label": "Cotton", "detail": "schematic", "laiMax": 3.2, "height": 1.3, "row": 0.675, "rootMax": 120, "straw": 4, "flooded": false, "cultivars": { "Bt hybrid": 175 },
+      "stages": [["Emergence",0],["Vegetative",0.08],["Squaring",0.25],["Flowering",0.38],["Boll development",0.55],["Boll opening",0.75],["Harvest mature",1.0]], "ref": [] },
+    "sugarcane": { "id": 5, "label": "Sugarcane", "detail": "schematic", "laiMax": 5.5, "height": 2.8, "row": 0.90, "rootMax": 120, "straw": 9, "flooded": false, "cultivars": { "Co 0238": 330 },
+      "stages": [["Germination",0],["Tillering",0.12],["Grand growth",0.32],["Maturation",0.75],["Harvest mature",1.0]], "ref": [] },
+    "groundnut": { "id": 6, "label": "Groundnut", "detail": "schematic", "laiMax": 3.6, "height": 0.42, "row": 0.45, "rootMax": 60, "straw": 2.5, "flooded": false, "cultivars": { "GG 20": 115 },
+      "stages": [["Emergence",0],["Vegetative",0.08],["Flowering",0.28],["Pegging and pod development",0.42],["Maturity",0.88],["Harvest mature",1.0]], "ref": [] },
+    "berseem":   { "id": 7, "label": "Berseem fodder", "detail": "schematic", "laiMax": 4.0, "height": 0.5, "row": 0.1, "rootMax": 40, "straw": 0.5, "flooded": false, "cultivars": { "BL 42": 200 },
+      "stages": [["Emergence",0],["Vegetative",0.08],["Multi-cut growth",0.25],["Harvest mature",1.0]], "ref": [] },
+    "moong":     { "id": 8, "label": "Summer moong", "detail": "schematic", "laiMax": 3.0, "height": 0.5, "row": 0.225, "rootMax": 40, "straw": 1.5, "flooded": false, "cultivars": { "SML 1827": 62 },
+      "stages": [["Emergence",0],["Vegetative",0.12],["Flowering",0.5],["Pod filling",0.65],["Harvest mature",1.0]], "ref": [] }
+  }
+}

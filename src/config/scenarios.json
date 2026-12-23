@@ -1,0 +1,8 @@
+{
+  "_doc": "Predetermined scenarios. residueMix gives relative weights over practices.json for rice-wheat fields.",
+  "mixed":   { "label": "Mixed practice (default)", "monsoon": 0, "rainScale": 1.0, "residueMix": { "burnComplete": 5, "burnPartial": 6, "burnLocal": 4, "retained": 1, "bale": 4, "mulch": 3, "incorporate": 3, "zeroTill": 3, "happySeeder": 4, "conventional": 3, "superSeeder": 5, "manual": 2 } },
+  "highburn":{ "label": "High burning share", "monsoon": 0, "rainScale": 1.0, "residueMix": { "burnComplete": 14, "burnPartial": 10, "burnLocal": 4, "retained": 1, "bale": 2, "superSeeder": 3, "conventional": 2, "manual": 1 } },
+  "insitu":  { "label": "No burning, residue managed", "monsoon": 0, "rainScale": 1.0, "residueMix": { "bale": 6, "mulch": 5, "incorporate": 5, "zeroTill": 4, "happySeeder": 7, "superSeeder": 9, "conventional": 4, "manual": 2 } },
+  "drought": { "label": "Late, weak monsoon", "monsoon": 12, "rainScale": 0.5, "residueMix": { "burnComplete": 6, "burnPartial": 6, "burnLocal": 3, "bale": 4, "superSeeder": 5, "happySeeder": 3, "conventional": 4, "manual": 2 } },
+  "wet":     { "label": "Strong monsoon, waterlogging", "monsoon": -5, "rainScale": 1.7, "residueMix": { "burnComplete": 6, "burnPartial": 7, "burnLocal": 4, "bale": 2, "superSeeder": 5, "happySeeder": 2, "conventional": 4, "retained": 2, "manual": 2 } }
+}

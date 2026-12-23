@@ -1,0 +1,22 @@
+{
+  "_doc": "Cropping systems as ordered crops. sow = window; prep = operations with day offsets before sowing; est = establishment operation; harvest = operation; post = residue operations with gap ranges. rice-wheat kharif residue handling is drawn from practices.json instead of post.",
+  "rice-wheat": { "label": "Rice-wheat", "crops": [
+    { "crop": "wheat", "sow": [[11,4],[11,22]], "prep": [["cultivate",1],["plank",0]], "est": "sowDrill", "harvest": "harvestCombine", "post": [["strawReaper",[2,6]]] },
+    { "crop": "rice", "special": "rice" } ] },
+  "maize-wheat": { "label": "Maize-wheat", "crops": [
+    { "crop": "wheat", "sow": [[11,5],[11,22]], "prep": [["preIrrigate",9],["disc",3],["cultivate",1],["plank",0]], "est": "sowDrill", "harvest": "harvestCombine", "post": [["strawReaper",[2,6]]] },
+    { "crop": "maize", "sow": [[6,12],[6,30]], "prep": [["disc",8],["preIrrigate",6],["cultivate",1],["plank",0]], "est": "sowDrill", "harvest": "harvestManual", "post": [["disc",[6,14]]] } ] },
+  "cotton-wheat": { "label": "Cotton-wheat", "crops": [
+    { "crop": "wheat", "sow": [[11,14],[12,6]], "prep": [["preIrrigate",9],["disc",3],["cultivate",1],["plank",0]], "est": "sowDrill", "harvest": "harvestCombine", "post": [["strawReaper",[2,5]]] },
+    { "crop": "cotton", "sow": [[4,26],[5,18]], "prep": [["preIrrigate",7],["disc",2],["plank",1]], "est": "sowDrill", "harvest": "harvestManual", "post": [["disc",[2,6]]] } ] },
+  "groundnut-wheat": { "label": "Groundnut-wheat", "crops": [
+    { "crop": "wheat", "sow": [[11,12],[11,30]], "prep": [["preIrrigate",8],["cultivate",2],["plank",0]], "est": "sowDrill", "harvest": "harvestCombine", "post": [["strawReaper",[2,5]]] },
+    { "crop": "groundnut", "sow": [[6,20],[7,8]], "prep": [["plough",20],["disc",4],["plank",0]], "est": "sowDrill", "harvest": "harvestManual", "post": [["cultivate",[6,16]]] } ] },
+  "groundnut": { "label": "Groundnut, then fallow", "crops": [ { "crop": "groundnut", "sow": [[6,20],[7,8]], "prep": [["plough",24],["disc",4],["plank",0]], "est": "sowDrill", "harvest": "harvestManual", "post": [["cultivate",[10,30]]] } ] },
+  "cotton": { "label": "Cotton", "crops": [ { "crop": "cotton", "sow": [[6,14],[7,5]], "prep": [["plough",24],["disc",5],["plank",0]], "est": "sowDrill", "harvest": "harvestManual", "post": [["disc",[10,30]]] } ] },
+  "sugarcane": { "label": "Sugarcane", "crops": [ { "crop": "sugarcane", "sow": [[2,20],[3,20]], "prep": [["plough",18],["disc",8],["preIrrigate",6],["cultivate",1]], "est": "sowDrill", "harvest": "harvestManual", "post": [["disc",[6,14]]] } ] },
+  "berseem": { "label": "Maize fodder and berseem", "crops": [
+    { "crop": "berseem", "sow": [[10,8],[10,25]], "prep": [["disc",6],["cultivate",2],["plank",0]], "est": "sowDrill", "harvest": "harvestManual", "post": [["disc",[3,8]]] },
+    { "crop": "maize", "sow": [[6,8],[6,25]], "prep": [["preIrrigate",7],["cultivate",1]], "est": "sowDrill", "harvest": "harvestManual", "post": [["disc",[3,8]]] } ] },
+  "fallow": { "label": "Fallow", "crops": [] }
+}

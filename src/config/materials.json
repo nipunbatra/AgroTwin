@@ -1,0 +1,24 @@
+{
+  "_doc": "Endmember reflectances (surface, 0-1) used to synthesise all optical imagery. Values are rounded, physically plausible reference parameters chosen to respect published qualitative behaviour (red edge, 1.4/1.9/2.1 um water and cellulose features, flat dark char). They are NOT measurements of any Punjab field. sd is the plausible relative spread used for heterogeneity and for the uncertainty bands in the signature view.",
+  "status": "illustrative-parameterised",
+  "bands": ["B2","B3","B4","B5","B6","B7","B8","B8A","B11","B12"],
+  "wavelengths_nm": [493, 560, 665, 704, 740, 783, 833, 865, 1614, 2202],
+  "materials": {
+    "canopyGreen":   { "label": "Healthy vegetation",  "r": [0.025,0.055,0.030,0.110,0.320,0.420,0.460,0.480,0.200,0.090], "sd": 0.12, "ref": ["jacquemoud2009"] },
+    "canopySenescent":{ "label": "Senescent vegetation","r": [0.070,0.120,0.170,0.210,0.250,0.280,0.310,0.330,0.320,0.200], "sd": 0.15, "ref": ["daughtry2004"] },
+    "strawDry":      { "label": "Dry straw",           "r": [0.130,0.200,0.270,0.310,0.340,0.370,0.400,0.420,0.430,0.290], "sd": 0.15, "ref": ["daughtry2004","hively2021"] },
+    "strawWeathered":{ "label": "Weathered straw",     "r": [0.090,0.130,0.170,0.200,0.220,0.250,0.270,0.280,0.320,0.230], "sd": 0.18, "ref": ["daughtry2004"] },
+    "soilDry":       { "label": "Dry soil",            "r": [0.110,0.160,0.210,0.230,0.250,0.270,0.290,0.300,0.370,0.330], "sd": 0.15, "ref": ["lobell2002"] },
+    "soilWet":       { "label": "Wet soil",            "r": [0.050,0.075,0.100,0.110,0.120,0.130,0.140,0.145,0.120,0.080], "sd": 0.18, "ref": ["lobell2002"] },
+    "water":         { "label": "Water (turbid)",      "r": [0.060,0.080,0.070,0.060,0.035,0.030,0.025,0.024,0.010,0.005], "sd": 0.25, "ref": ["esaS2"] },
+    "char":          { "label": "Charred residue",     "r": [0.035,0.040,0.045,0.050,0.055,0.060,0.065,0.068,0.100,0.105], "sd": 0.25, "ref": ["safari2000","walker2024"] },
+    "ash":           { "label": "Ash",                 "r": [0.200,0.230,0.260,0.270,0.280,0.290,0.300,0.300,0.310,0.300], "sd": 0.30, "ref": ["safari2000"] },
+    "asphalt":       { "label": "Asphalt",             "r": [0.080,0.090,0.100,0.105,0.110,0.115,0.120,0.120,0.140,0.130], "sd": 0.10, "ref": [] },
+    "dirt":          { "label": "Dirt track",          "r": [0.140,0.200,0.260,0.280,0.300,0.310,0.330,0.340,0.400,0.360], "sd": 0.10, "ref": [] },
+    "concrete":      { "label": "Built surface",       "r": [0.200,0.240,0.280,0.290,0.300,0.300,0.310,0.310,0.320,0.300], "sd": 0.20, "ref": [] },
+    "brick":         { "label": "Brick",               "r": [0.080,0.120,0.230,0.260,0.280,0.290,0.300,0.300,0.340,0.320], "sd": 0.15, "ref": [] },
+    "treeCanopy":    { "label": "Tree canopy",         "r": [0.022,0.042,0.025,0.080,0.240,0.310,0.340,0.350,0.150,0.070], "sd": 0.15, "ref": [] }
+  },
+  "extinction_k": { "_doc": "Two-way canopy extinction per unit LAI by band. Larger in the visible (absorption) than NIR (scattering).", "v": [0.95,0.85,0.95,0.75,0.55,0.50,0.50,0.50,0.62,0.78] },
+  "soilMoistureCurvature": { "_doc": "R = Rsat + (Rdry - Rsat) exp(-c * s), s = relative saturation; exponential form after Lobell & Asner (2002). SWIR saturates later than VNIR.", "vnir": 4.0, "swir": 2.4 }
+}

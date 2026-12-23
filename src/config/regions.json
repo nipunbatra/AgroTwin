@@ -1,0 +1,69 @@
+{
+  "_doc": "Regional calendars. detail 'detailed' = primary, sourced scenario. 'schematic' = extension stub with plausible windows that must be reviewed by a regional agronomist before teaching or research use. Windows are [month, day] pairs. rain = monthly normals in mm.",
+  "punjab": {
+    "label": "Punjab (central), rice-wheat", "detail": "detailed", "lat": 30.9, "lon": 75.85,
+    "soil": "alluvial", "rainfed": 0.0,
+    "tmax": [18,21.5,27,34.5,38.5,38.5,34.5,33.5,33.5,32,26.5,20.5], "tmin": [6,8.5,13,18.5,23.5,26.5,26.8,26.2,24,17.5,11,7],
+    "rain": [22,28,24,14,18,54.5,161.4,146.2,77.7,6,4,10],
+    "onset": [6,28], "onsetSd": 5, "withdrawal": [9,22], "withdrawalSd": 6,
+    "transplantOpen": { "2024": [6,11], "2025": [6,9] },
+    "windows": [
+      { "crop": "rice", "kind": "sow", "from": [6,1], "to": [7,15], "note": "Transplanting" },
+      { "crop": "rice", "kind": "harvest", "from": [9,20], "to": [11,12] },
+      { "crop": "wheat", "kind": "sow", "from": [10,25], "to": [11,30] },
+      { "crop": "wheat", "kind": "harvest", "from": [4,5], "to": [5,2] }
+    ],
+    "mix": { "rice-wheat": 0.86, "maize-wheat": 0.05, "sugarcane": 0.04, "berseem": 0.05 },
+    "ref": ["imdPunjab","babushahi2026","preprint2026","pauRabi","tribunePau2022"]
+  },
+  "haryana": {
+    "label": "Haryana (Karnal), rice-wheat", "detail": "schematic", "lat": 29.7, "lon": 76.98,
+    "soil": "alluvial", "rainfed": 0.0,
+    "tmax": [19,22.5,28,35.5,39,38.5,34.5,33.5,33.5,32.5,27.5,21.5], "tmin": [6.5,9,13.5,19,24,27,27,26.3,24.2,18,11.8,7.5],
+    "rain": [18,22,18,10,20,52,155,150,72,8,4,7],
+    "onset": [6,28], "onsetSd": 5, "withdrawal": [9,24], "withdrawalSd": 6,
+    "transplantOpen": { "2024": [6,15], "2025": [6,15] },
+    "windows": [ { "crop": "rice", "kind": "sow", "from": [6,15], "to": [7,20] }, { "crop": "rice", "kind": "harvest", "from": [9,25], "to": [11,15] }, { "crop": "wheat", "kind": "sow", "from": [10,28], "to": [12,5] }, { "crop": "wheat", "kind": "harvest", "from": [4,5], "to": [5,2] } ],
+    "mix": { "rice-wheat": 0.82, "sugarcane": 0.12, "berseem": 0.06 }, "ref": ["tribuneRain2025"]
+  },
+  "malwa": {
+    "label": "South-west Punjab, cotton-wheat", "detail": "schematic", "lat": 30.2, "lon": 74.95,
+    "soil": "sandy", "rainfed": 0.0,
+    "tmax": [19,22.5,28.5,36.5,40.5,40,36.5,35.5,35.5,34,28,21.5], "tmin": [5,8,13,19,24,27.5,28,27,24.5,17.5,10.5,6],
+    "rain": [12,18,16,8,14,38,105,95,48,5,3,6],
+    "onset": [7,1], "onsetSd": 6, "withdrawal": [9,18], "withdrawalSd": 5,
+    "transplantOpen": { "2024": [6,11], "2025": [6,1] },
+    "windows": [ { "crop": "cotton", "kind": "sow", "from": [4,20], "to": [5,20] }, { "crop": "cotton", "kind": "harvest", "from": [10,1], "to": [11,20] }, { "crop": "wheat", "kind": "sow", "from": [11,10], "to": [12,10] }, { "crop": "wheat", "kind": "harvest", "from": [4,5], "to": [4,25] } ],
+    "mix": { "cotton-wheat": 0.6, "rice-wheat": 0.3, "berseem": 0.05, "fallow": 0.05 }, "ref": []
+  },
+  "gujarat": {
+    "label": "Gujarat (Saurashtra), groundnut and cotton", "detail": "schematic", "lat": 21.8, "lon": 70.8,
+    "soil": "black", "rainfed": 0.6,
+    "tmax": [28.5,31,35,38.5,40,37,32.5,31.5,33,35.5,33,29.5], "tmin": [11.5,14,18.5,22.5,25.5,26.5,25.3,24.5,23.5,21.5,16.5,12.5],
+    "rain": [1,1,1,1,4,110,250,150,110,18,6,1],
+    "onset": [6,18], "onsetSd": 7, "withdrawal": [9,28], "withdrawalSd": 6,
+    "transplantOpen": {},
+    "windows": [ { "crop": "groundnut", "kind": "sow", "from": [6,15], "to": [7,10] }, { "crop": "groundnut", "kind": "harvest", "from": [10,5], "to": [11,5] }, { "crop": "cotton", "kind": "sow", "from": [6,10], "to": [7,10] }, { "crop": "cotton", "kind": "harvest", "from": [11,15], "to": [1,15] } ],
+    "mix": { "groundnut-wheat": 0.45, "groundnut": 0.2, "cotton": 0.3, "fallow": 0.05 }, "ref": []
+  },
+  "up": {
+    "label": "Western Uttar Pradesh, sugarcane and wheat", "detail": "schematic", "lat": 29.0, "lon": 77.7,
+    "soil": "alluvial", "rainfed": 0.0,
+    "tmax": [20,23.5,29.5,36.5,39.5,38,34,33,33,32.5,28,22.5], "tmin": [7,9.5,14,19.5,24,26.8,26.5,25.8,23.8,18,12,8],
+    "rain": [18,22,16,10,22,75,230,240,125,20,4,7],
+    "onset": [6,26], "onsetSd": 5, "withdrawal": [9,26], "withdrawalSd": 6,
+    "transplantOpen": { "2024": [6,20], "2025": [6,20] },
+    "windows": [ { "crop": "sugarcane", "kind": "sow", "from": [2,15], "to": [4,10] }, { "crop": "sugarcane", "kind": "harvest", "from": [11,15], "to": [4,10] }, { "crop": "wheat", "kind": "sow", "from": [11,5], "to": [12,15] }, { "crop": "wheat", "kind": "harvest", "from": [4,8], "to": [4,30] } ],
+    "mix": { "sugarcane": 0.5, "rice-wheat": 0.35, "maize-wheat": 0.1, "berseem": 0.05 }, "ref": []
+  },
+  "maharashtra": {
+    "label": "Maharashtra (Marathwada), rainfed cotton", "detail": "schematic", "lat": 19.3, "lon": 76.5,
+    "soil": "black", "rainfed": 0.8,
+    "tmax": [30,33,37,40,41.5,36,31.5,30.5,31.5,33,31,29.5], "tmin": [13.5,16,20,24,26,24.5,23.3,22.8,22.3,20.3,16.5,13.3],
+    "rain": [5,5,8,8,20,150,190,190,165,65,18,5],
+    "onset": [6,12], "onsetSd": 6, "withdrawal": [10,6], "withdrawalSd": 6,
+    "transplantOpen": {},
+    "windows": [ { "crop": "cotton", "kind": "sow", "from": [6,12], "to": [7,10] }, { "crop": "cotton", "kind": "harvest", "from": [11,20], "to": [1,20] } ],
+    "mix": { "cotton": 0.65, "maize-wheat": 0.15, "groundnut": 0.1, "fallow": 0.1 }, "ref": []
+  }
+}

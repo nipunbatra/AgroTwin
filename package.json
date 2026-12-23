@@ -1,0 +1,32 @@
+{
+  "name": "agrotwin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive agricultural lifecycle and satellite remote sensing laboratory for India (synthetic data)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "train": "tsx scripts/train.ts",
+    "dataset": "tsx scripts/dataset.ts",
+    "validate": "tsx scripts/calibrate.ts"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
