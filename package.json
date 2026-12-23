@@ -1,6 +1,6 @@
 {
   "name": "agrotwin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Interactive agricultural lifecycle and satellite remote sensing laboratory for India (synthetic data)",
@@ -14,7 +14,8 @@
     "typecheck": "tsc -p .",
     "train": "tsx scripts/train.ts",
     "dataset": "tsx scripts/dataset.ts",
-    "validate": "tsx scripts/calibrate.ts"
+    "validate": "tsx scripts/calibrate.ts",
+    "quality": "npm run build && python3 scripts/quality/measure.py"
   },
   "dependencies": {
     "fflate": "^0.8.4",
@@ -28,5 +29,10 @@
     "vite": "^8.4.5",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
+  },
+  "homepage": "https://nipunbatra.github.io/AgroTwin/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nipunbatra/AgroTwin.git"
   }
 }

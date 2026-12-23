@@ -2,7 +2,11 @@
 
 An interactive agricultural lifecycle and satellite remote sensing laboratory for India.
 
+**Live: <https://nipunbatra.github.io/AgroTwin/>**
+
 ![Twin view](docs/img/twin.png)
+
+The [progress page](https://nipunbatra.github.io/AgroTwin/progress.html) shows how realistic each version is: the same views side by side, measurements against real images, and the changelog.
 
 AgroTwin shows one field from three perspectives at the same simulated moment: what happens on the ground, what a satellite records, and what a model can infer. It starts with a detailed Punjab rice-wheat system from April 2024 to May 2026.
 
@@ -18,7 +22,9 @@ npm run build      # static site in dist/
 npm run build:single   # one self-contained HTML file in dist-single/
 ```
 
-Needs Node 20 or later and a browser with WebGL 2. There is no backend and no API key. To publish on GitHub Pages, push to `main` and set Pages to deploy from GitHub Actions.
+Needs Node 20 or later and a browser with WebGL 2. There is no backend and no API key.
+
+The site is served from the `gh-pages` branch, which holds the output of `npm run build`. To deploy on each push to `main` instead, copy `docs/github-pages-workflow.yml` to `.github/workflows/` and set the Pages source to GitHub Actions.
 
 ## What is inside
 
@@ -32,8 +38,6 @@ Needs Node 20 or later and a browser with WebGL 2. There is no backend and no AP
 | Lessons | Four short guided tours |
 | Dataset | Seeded export: GeoTIFF, PNG, GeoJSON, CSV and JSON, split by scene |
 | Methods | Assumptions, parameters, limits and sources |
-
-A season in the Twin view: [docs/img/season.mp4](docs/img/season.mp4).
 
 ![Comparison laboratory](docs/img/compare.png)
 
@@ -53,6 +57,7 @@ Scientific parameters are JSON files in `src/config/`. After changing spectra or
 
 - [Methodology and assumptions](docs/METHODOLOGY.md)
 - [Architecture and extension guide](docs/ARCHITECTURE.md)
+- [How to change and measure a version](CONTRIBUTING.md)
 - [Third-party components](THIRD_PARTY.md)
 
 ## Status

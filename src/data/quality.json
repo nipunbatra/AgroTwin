@@ -1,0 +1,408 @@
+{
+ "photographs": {
+  "n": 500,
+  "distance": [
+   0.74,
+   1.0,
+   1.53
+  ],
+  "slope": [
+   0.88,
+   1.2,
+   1.46
+  ],
+  "flat": [
+   0.0,
+   5.25,
+   43.19
+  ],
+  "contrast": [
+   28.21,
+   49.7,
+   74.18
+  ],
+  "colour": [
+   17.34,
+   36.33,
+   71.32
+  ],
+  "range": [
+   112.9,
+   190.5,
+   236.0
+  ]
+ },
+ "sentinel": {
+  "n": 268,
+  "distance": [
+   0.69,
+   1.0,
+   1.59
+  ],
+  "spread": [
+   44.1,
+   62.8,
+   73.14
+  ],
+  "inner": [
+   3.27,
+   5.03,
+   13.18
+  ],
+  "edges": [
+   31.24,
+   40.65,
+   48.03
+  ],
+  "slope": [
+   1.26,
+   1.56,
+   1.83
+  ],
+  "grain": [
+   0.14,
+   0.19,
+   0.29
+  ]
+ },
+ "views": [
+  [
+   "rice",
+   "Standing rice, eye level"
+  ],
+  [
+   "transplanting",
+   "Transplanting in standing water"
+  ],
+  [
+   "harvest",
+   "Combine harvest"
+  ],
+  [
+   "straw",
+   "Loose straw and stubble"
+  ],
+  [
+   "fire",
+   "Residue fire"
+  ],
+  [
+   "burned",
+   "Partly burned field"
+  ],
+  [
+   "wheat",
+   "Ripening wheat, eye level"
+  ],
+  [
+   "village",
+   "Village and lanes"
+  ],
+  [
+   "landscape",
+   "Landscape from the air"
+  ],
+  [
+   "overhead",
+   "Overhead"
+  ]
+ ],
+ "satellites": [
+  [
+   "sat1",
+   "Satellite, 1 m"
+  ],
+  [
+   "sat3",
+   "Satellite, 3 m"
+  ],
+  [
+   "sat10",
+   "Satellite, 10 m"
+  ]
+ ],
+ "versions": [
+  {
+   "version": "0.1.0",
+   "source": "7328c65cde7bd873",
+   "image": {
+    "distance": 1.96,
+    "slope": 0.99,
+    "flat": 16.66,
+    "contrast": 42.8,
+    "colour": 24.45,
+    "range": 172.5
+   },
+   "views": {
+    "rice": {
+     "distance": 3.15,
+     "slope": 0.98,
+     "flat": 10.67,
+     "contrast": 74.82,
+     "colour": 29.28,
+     "range": 208.0,
+     "triangles": 4640358,
+     "calls": 26
+    },
+    "transplanting": {
+     "distance": 2.47,
+     "slope": 0.89,
+     "flat": 13.33,
+     "contrast": 39.79,
+     "colour": 15.08,
+     "range": 169.0,
+     "triangles": 4671474,
+     "calls": 30
+    },
+    "harvest": {
+     "distance": 3.26,
+     "slope": 0.97,
+     "flat": 4.83,
+     "contrast": 36.09,
+     "colour": 32.76,
+     "range": 160.0,
+     "triangles": 4648290,
+     "calls": 29
+    },
+    "straw": {
+     "distance": 3.91,
+     "slope": 0.66,
+     "flat": 13.0,
+     "contrast": 49.03,
+     "colour": 26.61,
+     "range": 176.0,
+     "triangles": 4642782,
+     "calls": 27
+    },
+    "fire": {
+     "distance": 1.09,
+     "slope": 1.1,
+     "flat": 12.67,
+     "contrast": 54.92,
+     "colour": 25.93,
+     "range": 199.0,
+     "triangles": 616534,
+     "calls": 30
+    },
+    "burned": {
+     "distance": 0.98,
+     "slope": 1.18,
+     "flat": 20.0,
+     "contrast": 28.48,
+     "colour": 18.7,
+     "range": 97.0,
+     "triangles": 611394,
+     "calls": 28
+    },
+    "wheat": {
+     "distance": 3.33,
+     "slope": 0.71,
+     "flat": 29.0,
+     "contrast": 58.12,
+     "colour": 43.54,
+     "range": 192.0,
+     "triangles": 4640358,
+     "calls": 26
+    },
+    "village": {
+     "distance": 1.24,
+     "slope": 1.14,
+     "flat": 29.5,
+     "contrast": 45.54,
+     "colour": 22.97,
+     "range": 182.0,
+     "triangles": 604002,
+     "calls": 25
+    },
+    "landscape": {
+     "distance": 1.44,
+     "slope": 1.01,
+     "flat": 44.0,
+     "contrast": 40.07,
+     "colour": 21.37,
+     "range": 129.0,
+     "triangles": 620910,
+     "calls": 32
+    },
+    "overhead": {
+     "distance": 1.24,
+     "slope": 1.23,
+     "flat": 30.5,
+     "contrast": 23.34,
+     "colour": 22.89,
+     "range": 91.0,
+     "triangles": 612462,
+     "calls": 29
+    }
+   },
+   "satellite": {
+    "distance": 1.88,
+    "worst": 2.49,
+    "spread": 37.02,
+    "inner": 2.95,
+    "edges": 26.46,
+    "slope": 1.48,
+    "grain": 0.24
+   },
+   "geometry": {
+    "triangles": 4598992,
+    "instances": 17392,
+    "meshes": 47,
+    "textures": 14,
+    "drawn": 620910,
+    "calls": 32
+   },
+   "download": 0.27,
+   "tests": {
+    "passed": 34,
+    "of": 34
+   },
+   "inference": {
+    "right": 43,
+    "wrong": 2,
+    "open": 15
+   }
+  },
+  {
+   "version": "0.2.0",
+   "source": "1d38c347066943dc",
+   "image": {
+    "distance": 1.66,
+    "slope": 1.04,
+    "flat": 28.09,
+    "contrast": 36.32,
+    "colour": 28.65,
+    "range": 140.5
+   },
+   "views": {
+    "rice": {
+     "distance": 2.28,
+     "slope": 1.09,
+     "flat": 15.17,
+     "contrast": 47.41,
+     "colour": 41.84,
+     "range": 176.0,
+     "triangles": 3158318,
+     "calls": 55
+    },
+    "transplanting": {
+     "distance": 1.36,
+     "slope": 1.02,
+     "flat": 35.5,
+     "contrast": 41.37,
+     "colour": 15.74,
+     "range": 174.0,
+     "triangles": 3281330,
+     "calls": 80
+    },
+    "harvest": {
+     "distance": 2.14,
+     "slope": 1.05,
+     "flat": 4.67,
+     "contrast": 29.78,
+     "colour": 42.95,
+     "range": 130.0,
+     "triangles": 3166250,
+     "calls": 58
+    },
+    "straw": {
+     "distance": 2.98,
+     "slope": 0.86,
+     "flat": 13.83,
+     "contrast": 27.29,
+     "colour": 33.67,
+     "range": 105.0,
+     "triangles": 3160742,
+     "calls": 56
+    },
+    "fire": {
+     "distance": 1.82,
+     "slope": 1.03,
+     "flat": 12.83,
+     "contrast": 51.76,
+     "colour": 37.29,
+     "range": 184.0,
+     "triangles": 3204038,
+     "calls": 69
+    },
+    "burned": {
+     "distance": 1.08,
+     "slope": 1.21,
+     "flat": 27.17,
+     "contrast": 31.04,
+     "colour": 21.24,
+     "range": 107.0,
+     "triangles": 1373418,
+     "calls": 56
+    },
+    "wheat": {
+     "distance": 2.53,
+     "slope": 1.01,
+     "flat": 29.0,
+     "contrast": 33.17,
+     "colour": 56.88,
+     "range": 153.0,
+     "triangles": 3158318,
+     "calls": 55
+    },
+    "village": {
+     "distance": 1.21,
+     "slope": 1.05,
+     "flat": 32.17,
+     "contrast": 42.14,
+     "colour": 23.63,
+     "range": 151.0,
+     "triangles": 1366026,
+     "calls": 53
+    },
+    "landscape": {
+     "distance": 1.49,
+     "slope": 1.02,
+     "flat": 53.0,
+     "contrast": 39.47,
+     "colour": 22.79,
+     "range": 129.0,
+     "triangles": 1382934,
+     "calls": 60
+    },
+    "overhead": {
+     "distance": 1.19,
+     "slope": 1.22,
+     "flat": 30.33,
+     "contrast": 26.09,
+     "colour": 22.85,
+     "range": 98.0,
+     "triangles": 1374486,
+     "calls": 57
+    }
+   },
+   "satellite": {
+    "distance": 1.88,
+    "worst": 2.49,
+    "spread": 37.02,
+    "inner": 2.95,
+    "edges": 26.46,
+    "slope": 1.48,
+    "grain": 0.24
+   },
+   "geometry": {
+    "triangles": 2917188,
+    "instances": 30278,
+    "meshes": 95,
+    "textures": 36,
+    "drawn": 1382934,
+    "calls": 60
+   },
+   "download": 6.69,
+   "tests": {
+    "passed": 34,
+    "of": 34
+   },
+   "inference": {
+    "right": 43,
+    "wrong": 2,
+    "open": 15
+   }
+  }
+ ]
+}

@@ -1,4 +1,4 @@
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-/** `vite build` makes the GitHub Pages site. `vite build --mode single` makes one self-contained HTML file. */
-export default defineConfig(({ mode }) => ({ base: './', plugins: mode === 'single' ? [viteSingleFile()] : [], build: { target: 'es2022', chunkSizeWarningLimit: 2500, outDir: mode === 'single' ? 'dist-single' : 'dist' }, worker: { format: 'iife' } }));
+/** `vite build` makes the GitHub Pages site. `vite build --mode single` makes one self-contained HTML file, without the progress page. */
+export default defineConfig(({ mode }) => { const single = mode === 'single'; return { base: './', publicDir: single ? false : 'public', plugins: single ? [viteSingleFile()] : [], define: { __PROGRESS__: JSON.stringify(single ? 'https://nipunbatra.github.io/AgroTwin/progress.html' : './progress.html') }, build: { target: 'es2022', chunkSizeWarningLimit: 2500, outDir: single ? 'dist-single' : 'dist', assetsInlineLimit: single ? 1e8 : 4096, ...(single ? {} : { rollupOptions: { input: { main: 'index.html', progress: 'progress.html' } } }) }, worker: { format: 'iife' as const } }; });
